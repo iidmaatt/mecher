@@ -1528,19 +1528,16 @@ function startSystem() {
   needle1.classList.remove("start");
   needle2.classList.remove("start");
 
+  needle1.style.transform = "rotate(120deg)";
+  needle2.style.transform = "rotate(120deg)";
+
   setTimeout(() => {
-    needle1.style.transform = "rotate(0deg)";
-    needle2.style.transform = "rotate(0deg)";
+    needle1.style.removeProperty("transform");
+    needle2.style.removeProperty("transform");
 
-    setTimeout(() => {
-      needle1.style.removeProperty("transform");
-      needle2.style.removeProperty("transform");
-
-      button.textContent = "SYSTEM READY";
-      button.disabled = false;
-    }, 1250);
-
-  }, 1300);
+    button.textContent = "SYSTEM READY";
+    button.disabled = false;
+  }, 1250);
 }
 </script>
 
