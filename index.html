@@ -609,14 +609,14 @@ background:#101813;
          <div class="gauge-ticks"></div>
         <div class="gauge-label">ENGINE</div>
         <div class="gauge-number">READY</div>
-        <div class="needle start" id="needle1"></div>
+        <div class="needle" id="needle1"></div>
         <div class="center"></div>
       </div>
       <div class="gauge">
          <div class="gauge-ticks"></div>
         <div class="gauge-label">SYSTEM</div>
         <div class="gauge-number">100%</div>
-        <div class="needle start" id="needle2"></div>
+        <div class="needle" id="needle2"></div>
         <div class="center"></div>
       </div>
 
@@ -1535,9 +1535,6 @@ function startSystem() {
     setTimeout(() => {
       needle1.style.removeProperty("transform");
       needle2.style.removeProperty("transform");
-
-      needle1.classList.add("start");
-      needle2.classList.add("start");
 
       button.textContent = "SYSTEM READY";
       button.disabled = false;
