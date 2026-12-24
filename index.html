@@ -1279,6 +1279,41 @@ footer {
   }
 }
 
+
+/* DEMO VEHICLE ENTRY POINT */
+.demo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 11px 17px;
+  border: 1px solid #718b73;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #263d2c, #1a2a20);
+  color: #a4f0b2;
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #ffffff12, 0 0 14px #68d77b12;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.demo-button:hover {
+  transform: translateY(-2px);
+  border-color: #9ce5a7;
+  background: linear-gradient(135deg, #31523a, #203628);
+  box-shadow: 0 0 16px #68d77b30;
+}
+
+@media (max-width: 560px) {
+  .demo-button {
+    width: 100%;
+    max-width: 260px;
+  }
+}
+
 </style>
 </head>
 
@@ -1336,6 +1371,9 @@ footer {
       <div class="empty-projects">
         <p>NO PROJECTS REGISTERED</p>
         <span>Your garage is waiting for its first vehicle.</span>
+        <button type="button" class="demo-button" onclick="loadDemoVehicle()">
+          LOAD DEMO VEHICLE
+        </button>
       </div>
     </div>
         <div id="project-details" hidden>
@@ -1764,6 +1802,92 @@ function renderMaintenance() {
   renderProjects();
 }
  
+function loadDemoVehicle() {
+  const projects = JSON.parse(
+    localStorage.getItem("wrenchlogProjects") || "[]"
+  );
+
+  // Demo data is only added to an empty garage. Existing vehicles are never overwritten.
+  if (projects.length > 0) return;
+
+  const demoProject = {
+    registration: "DEMO-M3",
+    make: "BMW",
+    model: "M3",
+    year: "2004",
+    engine: "3.2L S54 Inline-6",
+    mileage: "184250"
+  };
+
+  const demoKey = demoProject.registration;
+
+  const demoWork = [
+    {
+      date: "2025-08-14",
+      description: "Engine oil and filter service",
+      mileage: "178500",
+      parts: "10W-60 engine oil, oil filter",
+      cost: "189.90"
+    },
+    {
+      date: "2025-09-03",
+      description: "Front brake discs and pads replaced",
+      mileage: "180120",
+      parts: "Front brake discs, performance brake pads",
+      cost: "465.00"
+    },
+    {
+      date: "2025-10-21",
+      description: "Cooling system inspection and refresh",
+      mileage: "182300",
+      parts: "Coolant, expansion tank cap, hoses",
+      cost: "142.50"
+    },
+    {
+      date: "2025-11-08",
+      description: "New rear tyres fitted",
+      mileage: "183600",
+      parts: "Two summer tyres, balancing",
+      cost: "398.00"
+    }
+  ];
+
+  const demoTasks = [
+    { text: "Inspect rear suspension bushes", done: false },
+    { text: "Check valve clearance at next major service", done: false },
+    { text: "Clean and protect underside before winter", done: true }
+  ];
+
+  const demoMaintenance = [
+    {
+      name: "Engine oil and filter",
+      type: "mileage",
+      mileage: "188500",
+      date: ""
+    },
+    {
+      name: "Brake fluid replacement",
+      type: "date",
+      mileage: "",
+      date: "2027-05-01"
+    },
+    {
+      name: "Spark plug service",
+      type: "mileage",
+      mileage: "194000",
+      date: ""
+    }
+  ];
+
+  localStorage.setItem("wrenchlogProjects", JSON.stringify([demoProject]));
+  localStorage.setItem("wrenchlogWork_" + demoKey, JSON.stringify(demoWork));
+  localStorage.setItem("wrenchlogTasks_" + demoKey, JSON.stringify(demoTasks));
+  localStorage.setItem("wrenchlogMaintenance_" + demoKey, JSON.stringify(demoMaintenance));
+
+  renderProjects();
+  openProjectDetails(demoProject);
+}
+
 function renderProjects() {
     updateWorkshopStatus();
   const projects = JSON.parse(
