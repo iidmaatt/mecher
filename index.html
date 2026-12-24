@@ -1945,6 +1945,33 @@ function toggleAccountPanel() {
   panel.hidden = !panel.hidden;
 }
 
+function clearLocalGarageData() {
+  const removeKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key === "wrenchlogProjects" || key.startsWith("wrenchlogTasks_") ||
+      key.startsWith("wrenchlogWork_") || key.startsWith("wrenchlogMaintenance_"))) {
+      removeKeys.push(key);
+    }
+  }
+  removeKeys.forEach(key => localStorage.removeItem(key));
+
+  activeProject = null;
+  activeProjectKey = null;
+  cloudSyncDirty = false;
+  cloudChangeVersion++;
+  clearTimeout(cloudSyncTimer);
+  clearInterval(cloudPollTimer);
+  cloudSyncReady = false;
+  activeCloudUserId = null;
+  lastCloudUpdatedAt = null;
+
+  closeProjectDetails();
+  renderProjects();
+  updateWorkshopStatus();
+  renderMaintenance();
+}
+
 function updateAuthUI(session) {
   const signedIn = Boolean(session?.user);
   const toggle = document.getElementById("account-toggle");
@@ -1956,7 +1983,7 @@ function updateAuthUI(session) {
   user.hidden = !signedIn;
   actions.hidden = !signedIn;
   user.textContent = signedIn ? "SIGNED IN: " + session.user.email : "";
-  if (!signedIn) setAuthMessage("Signed out. Your local garage data remains on this device.");
+  if (!signedIn) setAuthMessage("Signed out. Sign in to load your cloud garage.");
 }
 
 async function signIn() {
@@ -1988,8 +2015,9 @@ async function signUp() {
 async function signOut() {
   const { error } = await supabaseClient.auth.signOut();
   if (error) return setAuthMessage(error.message, true);
+  clearLocalGarageData();
   updateAuthUI(null);
-  setAuthMessage("Signed out. Your local garage data remains on this device.");
+  setAuthMessage("Signed out. This device's local garage has been cleared. Your cloud data is safe.");
 }
 
 async function initializeAuth() {
