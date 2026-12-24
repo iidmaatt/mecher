@@ -1495,24 +1495,22 @@ footer {
 
 /* Dynamic performance glow for dashboard gauges */
 .gauge {
-  border-color: var(--gauge-color, #879087);
+  border-color: #879087;
   box-shadow:
     0 0 0 2px #111713,
-    0 0 0 4px var(--gauge-color, #b69a60),
-    0 0 10px var(--gauge-glow, transparent),
-    0 0 24px var(--gauge-soft, transparent),
+    0 0 0 4px #b69a60,
     inset 0 0 0 2px #c5c9bb,
     inset 0 0 25px #00000099,
     0 4px 8px #00000088;
-  transition: box-shadow 0.7s ease, border-color 0.7s ease;
+  transition: box-shadow 0.9s ease, border-color 0.9s ease;
 }
 .gauge::before {
   background: repeating-conic-gradient(
     var(--gauge-color, #b69a60) 0deg 1.2deg,
     transparent 1.2deg 10deg
   );
-  filter: drop-shadow(0 0 3px var(--gauge-glow, transparent));
-  transition: filter 0.7s ease;
+  filter: none;
+  transition: filter 0.9s ease;
 }
 .gauge-ticks {
   background: repeating-conic-gradient(
@@ -1520,27 +1518,58 @@ footer {
     var(--gauge-color, #b69a60) 0deg 1.5deg,
     transparent 1.5deg 50deg
   );
-  filter: drop-shadow(0 0 3px var(--gauge-glow, transparent));
+  filter: none;
+  transition: filter 0.9s ease;
 }
 .needle {
   background: var(--gauge-color, #c47b50);
-  box-shadow:
-    0 0 4px var(--gauge-color, #c47b50),
-    0 0 9px var(--gauge-glow, transparent),
-    0 0 17px var(--gauge-soft, transparent);
-  transition: transform 1.2s ease-in-out, background 0.7s ease, box-shadow 0.7s ease;
+  box-shadow: 0 0 2px #c47b5066;
+  transition: transform 1.2s ease-in-out, background 0.9s ease, box-shadow 0.9s ease;
 }
 .center {
   box-shadow:
     0 0 0 2px #202a22,
-    0 0 7px var(--gauge-glow, transparent),
     inset 0 1px 2px #ffffff66,
     0 1px 3px #00000099;
-  transition: box-shadow 0.7s ease;
+  transition: box-shadow 0.9s ease;
 }
 .gauge-label {
+  text-shadow: none;
+  transition: text-shadow 0.9s ease;
+}
+.gauge.glow-active {
+  border-color: var(--gauge-color, #879087);
+  box-shadow:
+    0 0 0 2px #111713,
+    0 0 0 4px var(--gauge-color, #b69a60),
+    0 0 12px var(--gauge-glow, transparent),
+    0 0 30px var(--gauge-soft, transparent),
+    0 0 48px var(--gauge-soft, transparent),
+    inset 0 0 0 2px #c5c9bb,
+    inset 0 0 25px #00000099,
+    0 4px 8px #00000088;
+}
+.gauge.glow-active::before,
+.gauge.glow-active .gauge-ticks {
+  filter: drop-shadow(0 0 4px var(--gauge-glow, transparent))
+          drop-shadow(0 0 9px var(--gauge-soft, transparent));
+}
+.gauge.glow-active .needle {
+  box-shadow:
+    0 0 4px var(--gauge-color, #c47b50),
+    0 0 10px var(--gauge-glow, transparent),
+    0 0 20px var(--gauge-soft, transparent);
+}
+.gauge.glow-active .center {
+  box-shadow:
+    0 0 0 2px #202a22,
+    0 0 8px var(--gauge-glow, transparent),
+    0 0 16px var(--gauge-soft, transparent),
+    inset 0 1px 2px #ffffff66,
+    0 1px 3px #00000099;
+}
+.gauge.glow-active .gauge-label {
   text-shadow: 0 0 8px var(--gauge-soft, transparent);
-  transition: text-shadow 0.7s ease;
 }
 
 </style>
@@ -2989,6 +3018,10 @@ function startSystem() {
   button.disabled = true;
   button.textContent = "SYSTEM CHECKING...";
 
+  document.querySelectorAll(".gauge").forEach(gauge => {
+    gauge.classList.remove("glow-active");
+  });
+
   [needle1, needle2].forEach(needle => {
     needle.classList.remove("start");
     needle.style.transition = "none";
@@ -3012,6 +3045,9 @@ function startSystem() {
       button.textContent = "SYSTEM READY";
       button.disabled = false;
       updateWorkshopStatus();
+      document.querySelectorAll(".gauge").forEach(gauge => {
+        gauge.classList.add("glow-active");
+      });
     }, 1250);
   }, 1250);
 }
