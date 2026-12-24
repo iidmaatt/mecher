@@ -1983,7 +1983,6 @@ async function initializeAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) setAuthMessage(error.message, true);
   updateAuthUI(data?.session || null);
-  if (data?.session) connectGarageToCloud(data.session);
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     updateAuthUI(session);
     setTimeout(() => connectGarageToCloud(session), 0);
