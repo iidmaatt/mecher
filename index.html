@@ -1809,7 +1809,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLI
 
 let activeCloudUserId = null, cloudSyncReady = false, cloudSyncDirty = false;
 let cloudSyncTimer = null, cloudPollTimer = null, lastCloudUpdatedAt = null;
-let cloudSyncBusy = false, applyingCloudData = false;
+let cloudSyncBusy = false, applyingCloudData = false, cloudChangeVersion = 0;
 
 function readLocalProjects() {
   try { return JSON.parse(localStorage.getItem("wrenchlogProjects") || "[]"); }
@@ -1857,20 +1857,31 @@ function applyGarageSnapshot(snapshot) {
 async function writeGarageToCloud(userId) {
   if (!userId || cloudSyncBusy) return;
   cloudSyncBusy = true;
+  const versionAtStart = cloudChangeVersion;
   try {
+    const snapshot = buildGarageSnapshot();
     const { data, error } = await supabaseClient.from("user_garages").upsert({
-      user_id: userId, garage_data: buildGarageSnapshot(), updated_at: new Date().toISOString()
+      user_id: userId, garage_data: snapshot, updated_at: new Date().toISOString()
     }, { onConflict: "user_id" }).select("updated_at").single();
     if (error) throw error;
     lastCloudUpdatedAt = data.updated_at;
-    cloudSyncDirty = false;
-    setAuthMessage("Cloud sync active. Garage saved.");
+    if (versionAtStart === cloudChangeVersion) {
+      cloudSyncDirty = false;
+      setAuthMessage("Cloud sync active. Garage saved.");
+    }
   } catch (error) { setAuthMessage("Cloud save failed: " + error.message, true); }
-  finally { cloudSyncBusy = false; }
+  finally {
+    cloudSyncBusy = false;
+    if (cloudSyncDirty && cloudSyncReady) {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => writeGarageToCloud(activeCloudUserId), 700);
+    }
+  }
 }
 function scheduleGarageCloudSave() {
   if (!cloudSyncReady || applyingCloudData) return;
   cloudSyncDirty = true;
+  cloudChangeVersion++;
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(() => writeGarageToCloud(activeCloudUserId), 700);
 }
