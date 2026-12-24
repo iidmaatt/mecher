@@ -1573,6 +1573,7 @@ function startSystem() {
   const needle1 = document.getElementById("needle1");
   const needle2 = document.getElementById("needle2");
 
+  button.disabled = true;
   button.textContent = "SYSTEM CHECKING...";
 
   needle1.classList.remove("start");
@@ -1581,7 +1582,18 @@ function startSystem() {
   setTimeout(() => {
     needle1.style.transform = "rotate(0deg)";
     needle2.style.transform = "rotate(0deg)";
-    button.textContent = "SYSTEM READY";
+
+    setTimeout(() => {
+      needle1.style.removeProperty("transform");
+      needle2.style.removeProperty("transform");
+
+      needle1.classList.add("start");
+      needle2.classList.add("start");
+
+      button.textContent = "SYSTEM READY";
+      button.disabled = false;
+    }, 1250);
+
   }, 1300);
 }
 </script>
