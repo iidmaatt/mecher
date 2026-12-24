@@ -1131,6 +1131,154 @@ footer {
     0 0 20px #42d96d;
 }
 
+
+/* MECHER PROJECT CARDS: PREMIUM WORKSHOP / DIAGNOSTIC STYLE */
+#project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.project-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 21px 20px 19px;
+  border: 1px solid #35443a;
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, #202a23 0%, #171e19 58%, #131915 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff0a,
+    0 7px 18px #00000030;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+  cursor: pointer;
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #8df0a5, #b69a60);
+  opacity: .8;
+}
+
+.project-card::after {
+  content: "VEHICLE PROJECT";
+  position: absolute;
+  top: 18px;
+  right: 17px;
+  color: #829087;
+  font-family: 'Oswald', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  opacity: .8;
+}
+
+.project-card:hover {
+  transform: translateY(-3px);
+  border-color: #71866f;
+  background:
+    linear-gradient(135deg, #26342a 0%, #1a241d 58%, #151d18 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff10,
+    0 11px 25px #00000045,
+    0 0 16px #75d88a12;
+}
+
+.project-card h3 {
+  margin: 0 100px 13px 0;
+  color: #f0f2ed;
+  font-family: 'Roboto Slab', serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .1px;
+}
+
+.project-card p {
+  margin: 0;
+  color: #aab5ac;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: .35px;
+}
+
+.project-card p + p {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 6px 10px;
+  border: 1px solid #435348;
+  border-radius: 5px;
+  background: #101713;
+  color: #d6dfd5;
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.project-card p + p::before {
+  content: "↗";
+  color: #8df0a5;
+  font-size: 13px;
+}
+
+.empty-projects {
+  padding: 28px 22px;
+  border: 1px dashed #46564a;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #19221c, #141a16);
+  text-align: center;
+}
+
+.empty-projects p {
+  margin: 0 0 8px;
+  color: #c5a96d;
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.empty-projects span {
+  color: #89968c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+  #project-list {
+    grid-template-columns: 1fr;
+    gap: 11px;
+    margin-top: 14px;
+  }
+
+  .project-card {
+    padding: 19px 17px 17px;
+  }
+
+  .project-card h3 {
+    font-size: 17px;
+  }
+
+  .project-card::after {
+    top: 17px;
+    right: 14px;
+    font-size: 8px;
+  }
+}
+
 </style>
 </head>
 
