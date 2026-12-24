@@ -1666,6 +1666,34 @@ footer {
     0 7px 16px #00000088;
 }
 
+
+/* GAUGE TICK MARKS RESTORE */
+.gauge::before {
+  inset: 7px;
+  background: repeating-conic-gradient(
+    var(--gauge-color, #b69a60) 0deg 1.2deg,
+    transparent 1.2deg 10deg
+  );
+  -webkit-mask: conic-gradient(from 235deg, #000 0deg 250deg, transparent 250deg 360deg);
+  mask: conic-gradient(from 235deg, #000 0deg 250deg, transparent 250deg 360deg);
+}
+.gauge-ticks {
+  inset: 7px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #d8c18d 0deg 1.8deg,
+    transparent 1.8deg 25deg
+  );
+  -webkit-mask:
+    radial-gradient(circle, transparent 0 62%, #000 65% 94%, transparent 96%),
+    conic-gradient(from 285deg, #000 0deg 150deg, transparent 150deg 360deg);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle, transparent 0 62%, #000 65% 94%, transparent 96%),
+    conic-gradient(from 285deg, #000 0deg 150deg, transparent 150deg 360deg);
+  mask-composite: intersect;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -3122,8 +3150,9 @@ function startSystem() {
     needle.style.transform = "rotate(-120deg)";
   });
 
-  // Lock the left starting position before beginning the system-check sweep.
+  // Commit the left starting position for BOTH needles before the sweep.
   void needle1.offsetWidth;
+  void needle2.offsetWidth;
 
   [needle1, needle2].forEach(needle => {
     needle.style.removeProperty("transition");
