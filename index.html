@@ -1314,6 +1314,116 @@ footer {
   }
 }
 
+
+/* SERVICE HISTORY REPORT */
+.report-button {
+  margin: 14px 0 20px;
+  border-color: #8b744b;
+  color: #e8c98f;
+}
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body {
+    background: #ffffff !important;
+    color: #171b18 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body > *:not(#print-report) { display: none !important; }
+  #print-report, #print-report[hidden] {
+    display: block !important;
+    width: 100%;
+    color: #171b18 !important;
+    background: #ffffff !important;
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+  }
+  #print-report .report-header {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 3px solid #b69a60;
+  }
+  #print-report .report-brand {
+    color: #6d765f;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 3px;
+  }
+  #print-report h1 {
+    margin: 10px 0 5px;
+    color: #171b18;
+    font-size: 25pt;
+    letter-spacing: 1px;
+  }
+  #print-report .report-subtitle, #print-report .report-meta {
+    color: #626b64;
+    font-size: 9pt;
+  }
+  #print-report .report-vehicle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+    padding: 14px;
+    margin-bottom: 24px;
+    background: #f2f4f0;
+    border: 1px solid #dce1da;
+  }
+  #print-report .report-field-label {
+    display: block;
+    margin-bottom: 3px;
+    color: #6b756d;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  #print-report .report-field-value { color: #171b18; font-weight: 600; }
+  #print-report h2 {
+    margin: 22px 0 9px;
+    padding-bottom: 6px;
+    color: #28352c;
+    border-bottom: 1px solid #cbd2c9;
+    font-size: 13pt;
+    letter-spacing: .5px;
+    page-break-after: avoid;
+  }
+  #print-report .report-entry {
+    padding: 10px 0;
+    border-bottom: 1px solid #e1e5df;
+    break-inside: avoid;
+  }
+  #print-report .report-entry h3 {
+    margin: 0 0 5px;
+    color: #171b18;
+    font-size: 10.5pt;
+  }
+  #print-report .report-entry p {
+    margin: 3px 0;
+    color: #465048;
+    line-height: 1.4;
+  }
+  #print-report .report-cost { color: #283d2d; font-weight: 700; }
+  #print-report .report-total {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f2f4f0;
+    color: #17251b;
+    font-size: 12pt;
+    font-weight: 700;
+    text-align: right;
+  }
+  #print-report .report-empty { color: #707970; font-style: italic; }
+  #print-report .report-footer {
+    margin-top: 28px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd2c9;
+    color: #7a827b;
+    font-size: 8pt;
+    text-align: center;
+  }
+}
+
 </style>
 </head>
 
@@ -1390,6 +1500,9 @@ footer {
     EDIT
   </button>
 </div>
+<button type="button" class="action-button report-button" onclick="printServiceReport()">
+  EXPORT SERVICE HISTORY
+</button>
 <form id="edit-vehicle-form" hidden onsubmit="saveVehicleChanges(event)">
 
   <label for="edit-registration">Registration</label>
@@ -1594,6 +1707,8 @@ footer {
 <footer>
   MECHER © 2026 | BUILT FOR THE GARAGE
 </footer>
+
+<div id="print-report" hidden></div>
 
 <script>
   function openProjectForm() {
@@ -2335,6 +2450,86 @@ function renderWorkLog() {
     list.appendChild(item);
   });
 }
+function escapeReportText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function formatReportDate(value) {
+  if (!value) return "Not specified";
+  const parts = value.split("-");
+  return parts.length === 3 ? parts[2] + "." + parts[1] + "." + parts[0] : value;
+}
+
+function printServiceReport() {
+  if (!activeProject || !activeProjectKey) {
+    alert("Open a vehicle project before exporting its service history.");
+    return;
+  }
+
+  const project = activeProject;
+  const workEntries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]")
+    .slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const tasks = JSON.parse(localStorage.getItem("wrenchlogTasks_" + activeProjectKey) || "[]");
+  const maintenance = JSON.parse(localStorage.getItem("wrenchlogMaintenance_" + activeProjectKey) || "[]");
+
+  const totalCost = workEntries.reduce((sum, entry) => {
+    const cost = Number(String(entry.cost || "0").replace(",", "."));
+    return sum + (Number.isFinite(cost) ? cost : 0);
+  }, 0);
+
+  const workHtml = workEntries.length ? workEntries.map(entry => `
+    <article class="report-entry">
+      <h3>${escapeReportText(entry.description || "Work entry")}</h3>
+      <p>Date: ${escapeReportText(formatReportDate(entry.date))} · Odometer: ${escapeReportText(entry.mileage ? Number(entry.mileage).toLocaleString("en-GB") + " km" : "Not specified")}</p>
+      <p>Parts and materials: ${escapeReportText(entry.parts || "Not specified")}</p>
+      <p class="report-cost">Cost: ${escapeReportText(entry.cost ? Number(String(entry.cost).replace(",", ".")).toFixed(2) + " €" : "0.00 €")}</p>
+    </article>
+  `).join("") : '<p class="report-empty">No service or repair entries recorded.</p>';
+
+  const taskHtml = tasks.length ? tasks.map(task => `
+    <article class="report-entry"><p>${task.done ? "COMPLETED" : "OPEN"} · ${escapeReportText(task.text || "")}</p></article>
+  `).join("") : '<p class="report-empty">No project tasks recorded.</p>';
+
+  const maintenanceHtml = maintenance.length ? maintenance.map(item => {
+    const target = item.type === "date"
+      ? "Due date: " + formatReportDate(item.date)
+      : "Target mileage: " + (item.mileage ? Number(item.mileage).toLocaleString("en-GB") + " km" : "Not specified");
+    return `<article class="report-entry"><h3>${escapeReportText(item.name || "Maintenance reminder")}</h3><p>${escapeReportText(target)}</p></article>`;
+  }).join("") : '<p class="report-empty">No maintenance reminders recorded.</p>';
+
+  const report = document.getElementById("print-report");
+  report.innerHTML = `
+    <header class="report-header">
+      <div class="report-brand">MECHER · VEHICLE MANAGEMENT</div>
+      <h1>SERVICE HISTORY</h1>
+      <div class="report-subtitle">Vehicle service and maintenance report</div>
+      <div class="report-meta">Generated: ${escapeReportText(new Date().toLocaleDateString("en-GB"))}</div>
+    </header>
+    <section class="report-vehicle">
+      <div><span class="report-field-label">Vehicle</span><span class="report-field-value">${escapeReportText([project.make, project.model].filter(Boolean).join(" "))}</span></div>
+      <div><span class="report-field-label">Registration</span><span class="report-field-value">${escapeReportText(project.registration || "Not specified")}</span></div>
+      <div><span class="report-field-label">Year</span><span class="report-field-value">${escapeReportText(project.year || "Not specified")}</span></div>
+      <div><span class="report-field-label">Engine</span><span class="report-field-value">${escapeReportText(project.engine || "Not specified")}</span></div>
+      <div><span class="report-field-label">Current mileage</span><span class="report-field-value">${escapeReportText(project.mileage ? Number(project.mileage).toLocaleString("en-GB") + " km" : "Not specified")}</span></div>
+    </section>
+    <section>
+      <h2>WORK &amp; SERVICE HISTORY</h2>
+      ${workHtml}
+      <div class="report-total">Total recorded costs: ${totalCost.toLocaleString("en-GB", {minimumFractionDigits:2, maximumFractionDigits:2})} €</div>
+    </section>
+    <section><h2>MAINTENANCE REMINDERS</h2>${maintenanceHtml}</section>
+    <section><h2>PROJECT TASKS</h2>${taskHtml}</section>
+    <footer class="report-footer">Generated with MECHER · This report reflects the information saved in this browser.</footer>
+  `;
+
+  report.hidden = false;
+  window.onafterprint = () => { report.hidden = true; };
+  window.print();
+  report.hidden = true;
+}
+
 function startSystem() {
   const button = document.querySelector(".start-button");
   const needle1 = document.getElementById("needle1");
