@@ -1692,6 +1692,40 @@ footer {
   mask-repeat: no-repeat;
   mask-size: 100% 100%;
 }
+
+/* SIMPLE ANALOG SCALE: fixed labels instead of unreliable conic tick marks */
+.gauge::before,
+.gauge-ticks {
+  display: none !important;
+}
+.gauge-scale-value {
+  position: absolute;
+  z-index: 4;
+  color: #d7c18f;
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000, 0 0 5px #b69a6040;
+  pointer-events: none;
+}
+.gauge-scale-value.scale-zero {
+  left: 13%;
+  top: 67%;
+  transform: translate(-50%, -50%);
+}
+.gauge-scale-value.scale-mid {
+  left: 50%;
+  top: 9%;
+  transform: translate(-50%, -50%);
+}
+.gauge-scale-value.scale-full {
+  left: 87%;
+  top: 67%;
+  transform: translate(-50%, -50%);
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1738,6 +1772,9 @@ footer {
 
       <div class="gauge">
          <div class="gauge-ticks"></div>
+         <span class="gauge-scale-value scale-zero">0</span>
+         <span class="gauge-scale-value scale-mid">50</span>
+         <span class="gauge-scale-value scale-full">100</span>
         <div class="gauge-label">TASK COMPLETION</div>
         <div class="gauge-number" id="task-completion-value">0%</div>
         <div class="needle" id="needle1"></div>
@@ -1745,6 +1782,9 @@ footer {
       </div>
       <div class="gauge">
          <div class="gauge-ticks"></div>
+         <span class="gauge-scale-value scale-zero">0</span>
+         <span class="gauge-scale-value scale-mid">50</span>
+         <span class="gauge-scale-value scale-full">100</span>
         <div class="gauge-label">MAINTENANCE</div>
         <div class="gauge-number" id="maintenance-status-value">0%</div>
         <div class="needle" id="needle2"></div>
