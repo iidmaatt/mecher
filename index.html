@@ -1807,6 +1807,119 @@ const SUPABASE_URL = "https://cxqcebyoyxlfqvpuchbr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5ytQvNK1tO1ht8KQa77J4Q_XXLz7wZI";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+let activeCloudUserId = null, cloudSyncReady = false, cloudSyncDirty = false;
+let cloudSyncTimer = null, cloudPollTimer = null, lastCloudUpdatedAt = null;
+let cloudSyncBusy = false, applyingCloudData = false;
+
+function readLocalProjects() {
+  try { return JSON.parse(localStorage.getItem("wrenchlogProjects") || "[]"); }
+  catch { return []; }
+}
+function buildGarageSnapshot() {
+  const projects = readLocalProjects(), records = {};
+  projects.forEach(project => {
+    const key = project.registration || [project.make, project.model, project.year].join("_");
+    records[key] = {
+      tasks: JSON.parse(localStorage.getItem("wrenchlogTasks_" + key) || "[]"),
+      work: JSON.parse(localStorage.getItem("wrenchlogWork_" + key) || "[]"),
+      maintenance: JSON.parse(localStorage.getItem("wrenchlogMaintenance_" + key) || "[]")
+    };
+  });
+  return { projects, records };
+}
+function applyGarageSnapshot(snapshot) {
+  if (!snapshot || !Array.isArray(snapshot.projects) || !snapshot.records || typeof snapshot.records !== "object")
+    throw new Error("Cloud garage data has an unexpected format.");
+  applyingCloudData = true;
+  try {
+    const removeKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key === "wrenchlogProjects" || key.startsWith("wrenchlogTasks_") ||
+        key.startsWith("wrenchlogWork_") || key.startsWith("wrenchlogMaintenance_"))) removeKeys.push(key);
+    }
+    removeKeys.forEach(key => localStorage.removeItem(key));
+    localStorage.setItem("wrenchlogProjects", JSON.stringify(snapshot.projects));
+    Object.entries(snapshot.records).forEach(([key, data]) => {
+      localStorage.setItem("wrenchlogTasks_" + key, JSON.stringify(data.tasks || []));
+      localStorage.setItem("wrenchlogWork_" + key, JSON.stringify(data.work || []));
+      localStorage.setItem("wrenchlogMaintenance_" + key, JSON.stringify(data.maintenance || []));
+    });
+  } finally { applyingCloudData = false; }
+  renderProjects();
+  if (activeProjectKey) {
+    const current = readLocalProjects().find(project => (project.registration ||
+      [project.make, project.model, project.year].join("_")) === activeProjectKey);
+    if (current) openProjectDetails(current);
+    else closeProjectDetails();
+  }
+}
+async function writeGarageToCloud(userId) {
+  if (!userId || cloudSyncBusy) return;
+  cloudSyncBusy = true;
+  try {
+    const { data, error } = await supabaseClient.from("user_garages").upsert({
+      user_id: userId, garage_data: buildGarageSnapshot(), updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" }).select("updated_at").single();
+    if (error) throw error;
+    lastCloudUpdatedAt = data.updated_at;
+    cloudSyncDirty = false;
+    setAuthMessage("Cloud sync active. Garage saved.");
+  } catch (error) { setAuthMessage("Cloud save failed: " + error.message, true); }
+  finally { cloudSyncBusy = false; }
+}
+function scheduleGarageCloudSave() {
+  if (!cloudSyncReady || applyingCloudData) return;
+  cloudSyncDirty = true;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => writeGarageToCloud(activeCloudUserId), 700);
+}
+async function refreshGarageFromCloud() {
+  if (!cloudSyncReady || !activeCloudUserId || cloudSyncDirty || cloudSyncBusy) return;
+  const { data, error } = await supabaseClient.from("user_garages")
+    .select("garage_data, updated_at").eq("user_id", activeCloudUserId).single();
+  if (error) { setAuthMessage("Cloud refresh failed: " + error.message, true); return; }
+  if (data.updated_at && data.updated_at !== lastCloudUpdatedAt) {
+    applyGarageSnapshot(data.garage_data);
+    lastCloudUpdatedAt = data.updated_at;
+    setAuthMessage("Garage updated from cloud.");
+  }
+}
+async function connectGarageToCloud(session) {
+  const userId = session?.user?.id;
+  if (!userId) {
+    activeCloudUserId = null; cloudSyncReady = false; cloudSyncDirty = false;
+    lastCloudUpdatedAt = null; clearInterval(cloudPollTimer); return;
+  }
+  if (activeCloudUserId === userId && cloudSyncReady) return;
+  activeCloudUserId = userId; cloudSyncReady = false;
+  setAuthMessage("Connecting your garage to cloud storage...");
+  const { data, error } = await supabaseClient.from("user_garages")
+    .select("garage_data, updated_at").eq("user_id", userId).maybeSingle();
+  if (error) { setAuthMessage("Cloud connection failed: " + error.message, true); return; }
+  if (data) {
+    if (readLocalProjects().length > 0) {
+      const useCloud = confirm("A garage already exists in your cloud account. Replace the garage saved on this device with the cloud garage? Your local data will be replaced.");
+      if (!useCloud) { setAuthMessage("Cloud sync paused. Your local garage was kept on this device."); return; }
+    }
+    applyGarageSnapshot(data.garage_data);
+    lastCloudUpdatedAt = data.updated_at;
+  } else {
+    if (readLocalProjects().length > 0) {
+      const uploadLocal = confirm("MECHER found vehicles saved on this device. Upload these vehicles, work logs, tasks and maintenance reminders to your cloud account?");
+      if (!uploadLocal) { setAuthMessage("Cloud sync paused. Your local garage was kept on this device."); return; }
+    }
+    const { data: inserted, error: insertError } = await supabaseClient.from("user_garages")
+      .insert({ user_id: userId, garage_data: buildGarageSnapshot() }).select("updated_at").single();
+    if (insertError) { setAuthMessage("Could not create cloud garage: " + insertError.message, true); return; }
+    lastCloudUpdatedAt = inserted.updated_at;
+  }
+  cloudSyncReady = true;
+  setAuthMessage("Cloud sync active. Your garage is connected.");
+  clearInterval(cloudPollTimer);
+  cloudPollTimer = setInterval(refreshGarageFromCloud, 20000);
+}
+
 function setAuthMessage(message, isError = false) {
   const element = document.getElementById("auth-message");
   if (!element) return;
@@ -1830,7 +1943,7 @@ function updateAuthUI(session) {
   user.hidden = !signedIn;
   actions.hidden = !signedIn;
   user.textContent = signedIn ? "SIGNED IN: " + session.user.email : "";
-  if (signedIn) setAuthMessage("Account connected. Cloud garage sync is the next setup step.");
+  if (!signedIn) setAuthMessage("Signed out. Your local garage data remains on this device.");
 }
 
 async function signIn() {
@@ -1870,7 +1983,11 @@ async function initializeAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) setAuthMessage(error.message, true);
   updateAuthUI(data?.session || null);
-  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+  if (data?.session) connectGarageToCloud(data.session);
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    updateAuthUI(session);
+    setTimeout(() => connectGarageToCloud(session), 0);
+  });
 }
 
 initializeAuth();
@@ -1942,6 +2059,7 @@ initializeAuth();
 
   updateMaintenanceFields();
   renderMaintenance();
+  scheduleGarageCloudSave();
 }
 function renderMaintenance() {
   const projects = JSON.parse(
@@ -2043,6 +2161,7 @@ function renderMaintenance() {
       );
 
       renderMaintenance();
+      scheduleGarageCloudSave();
     });
 
     details.append(name, reminder);
@@ -2079,6 +2198,7 @@ function renderMaintenance() {
   document.getElementById("project-form").hidden = true;
 
   renderProjects();
+  scheduleGarageCloudSave();
 }
  
 function loadDemoVehicle() {
@@ -2165,6 +2285,7 @@ function loadDemoVehicle() {
 
   renderProjects();
   openProjectDetails(demoProject);
+  scheduleGarageCloudSave();
 }
 
 function renderProjects() {
@@ -2389,6 +2510,7 @@ document.getElementById("edit-vehicle-button").hidden = true;
   renderTasks();
   renderWorkLog();
   renderMaintenance();
+  scheduleGarageCloudSave();
 }
  function deleteVehicle() {
   if (!activeProjectKey) return;
@@ -2423,6 +2545,7 @@ document.getElementById("edit-vehicle-button").hidden = true;
 
   renderProjects();
   closeProjectDetails();
+  scheduleGarageCloudSave();
 }
 function addTask(event) {
   event.preventDefault();
@@ -2448,6 +2571,7 @@ function addTask(event) {
   input.value = "";
  renderTasks();
     updateWorkshopStatus();
+  scheduleGarageCloudSave();
 }
 
 function renderTasks() {
@@ -2494,6 +2618,7 @@ deleteButton.addEventListener("click", () => {
 
   renderTasks();
   updateWorkshopStatus();
+  scheduleGarageCloudSave();
 });
 
     checkbox.addEventListener("change", () => {
@@ -2506,6 +2631,7 @@ deleteButton.addEventListener("click", () => {
 
       renderTasks();
       updateWorkshopStatus();
+      scheduleGarageCloudSave();
     });
 
   item.append(checkbox, label, deleteButton);
@@ -2576,6 +2702,7 @@ function closeProjectDetails() {
   document.getElementById("work-log-form").reset();
 
   renderWorkLog();
+  scheduleGarageCloudSave();
 }
 
 function renderWorkLog() {
