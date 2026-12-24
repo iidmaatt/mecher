@@ -2890,22 +2890,43 @@ function startSystem() {
   const needle1 = document.getElementById("needle1");
   const needle2 = document.getElementById("needle2");
 
+  const taskPercent = Number(
+    document.getElementById("task-completion-value").textContent.replace("%", "")
+  ) || 0;
+  const maintenancePercent = Number(
+    document.getElementById("maintenance-status-value").textContent.replace("%", "")
+  ) || 0;
+
+  const taskTarget = -120 + taskPercent * 2.4;
+  const maintenanceTarget = -120 + maintenancePercent * 2.4;
+
   button.disabled = true;
   button.textContent = "SYSTEM CHECKING...";
 
-  needle1.classList.remove("start");
-  needle2.classList.remove("start");
+  [needle1, needle2].forEach(needle => {
+    needle.classList.remove("start");
+    needle.style.transition = "none";
+    needle.style.transform = "rotate(-120deg)";
+  });
 
-  needle1.style.transform = "rotate(120deg)";
-  needle2.style.transform = "rotate(120deg)";
+  // Lock the left starting position before beginning the system-check sweep.
+  void needle1.offsetWidth;
 
+  [needle1, needle2].forEach(needle => {
+    needle.style.removeProperty("transition");
+    needle.style.transform = "rotate(120deg)";
+  });
+
+  // After reaching the right stop, return each needle to its actual data value.
   setTimeout(() => {
-    needle1.style.removeProperty("transform");
-    needle2.style.removeProperty("transform");
+    needle1.style.transform = "rotate(" + taskTarget + "deg)";
+    needle2.style.transform = "rotate(" + maintenanceTarget + "deg)";
 
-    button.textContent = "SYSTEM READY";
-    button.disabled = false;
-    updateWorkshopStatus();
+    setTimeout(() => {
+      button.textContent = "SYSTEM READY";
+      button.disabled = false;
+      updateWorkshopStatus();
+    }, 1250);
   }, 1250);
 }
 
