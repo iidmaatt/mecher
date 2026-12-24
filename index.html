@@ -1424,15 +1424,107 @@ footer {
   }
 }
 
+
+/* ACCOUNT / AUTH */
+.account-button {
+  background: #303a33;
+  color: #f0f2ed;
+  border: 1px solid #59665c;
+  border-radius: 6px;
+  padding: 9px 13px;
+  font: 500 11px 'Oswald', sans-serif;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+}
+.account-button:hover { background: #3b493f; }
+.account-panel {
+  max-width: 460px;
+  margin: 18px auto 0;
+  padding: 20px;
+  background: #151a18;
+  border: 1px solid #465448;
+  border-radius: 10px;
+}
+.account-panel[hidden] { display: none; }
+.account-panel h2 {
+  margin: 0 0 8px;
+  color: #b69a60;
+  font: 500 18px 'Oswald', sans-serif;
+  letter-spacing: 1.5px;
+}
+.account-panel p { color: #a6afa7; font-size: 12px; line-height: 1.6; }
+.account-panel label {
+  display: block;
+  margin: 13px 0 6px;
+  color: #c9d0c8;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.account-panel input {
+  width: 100%;
+  padding: 11px;
+  color: #f0f2ed;
+  background: #0e1310;
+  border: 1px solid #465448;
+  border-radius: 5px;
+  font: 14px 'Inter', sans-serif;
+}
+.account-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.account-actions button {
+  padding: 10px 13px;
+  border: 1px solid #b69a60;
+  border-radius: 5px;
+  background: #b69a60;
+  color: #111713;
+  font: 600 11px 'Oswald', sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.account-actions button.secondary {
+  color: #e8e4d9;
+  background: #303a33;
+  border-color: #59665c;
+}
+#auth-message { min-height: 18px; margin-bottom: 0; color: #8bd69b; }
+#auth-user { color: #8bd69b; font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  header { gap: 12px; padding: 16px; }
+  .logo { font-size: 23px; }
+  .account-button { padding: 8px 10px; font-size: 10px; }
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
 <header>
   <div class="logo">MECH<span>ER</span></div>
-  <div class="status">● SYSTEM ONLINE</div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div class="status">● SYSTEM ONLINE</div>
+    <button class="account-button" id="account-toggle" type="button" onclick="toggleAccountPanel()">ACCOUNT / LOGIN</button>
+  </div>
 </header>
+
+<section class="account-panel" id="account-panel" hidden>
+  <h2>MECHER ACCOUNT</h2>
+  <p>Sign in to connect your garage to your account. You can still use MECHER locally without signing in.</p>
+  <div id="auth-user" hidden></div>
+  <div id="auth-forms">
+    <label for="auth-email">EMAIL</label>
+    <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="auth-password">PASSWORD</label>
+    <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    <div class="account-actions">
+      <button type="button" onclick="signIn()">SIGN IN</button>
+      <button type="button" class="secondary" onclick="signUp()">CREATE ACCOUNT</button>
+    </div>
+  </div>
+  <div class="account-actions" id="auth-signed-in-actions" hidden>
+    <button type="button" class="secondary" onclick="signOut()">SIGN OUT</button>
+  </div>
+  <p id="auth-message" role="status" aria-live="polite"></p>
+</section>
 
 <main>
 
@@ -1711,6 +1803,78 @@ footer {
 <div id="print-report" hidden></div>
 
 <script>
+const SUPABASE_URL = "https://cxqcebyoyxlfqvpuchbr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5ytQvNK1tO1ht8KQa77J4Q_XXLz7wZI";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+function setAuthMessage(message, isError = false) {
+  const element = document.getElementById("auth-message");
+  if (!element) return;
+  element.textContent = message;
+  element.style.color = isError ? "#f0a08d" : "#8bd69b";
+}
+
+function toggleAccountPanel() {
+  const panel = document.getElementById("account-panel");
+  panel.hidden = !panel.hidden;
+}
+
+function updateAuthUI(session) {
+  const signedIn = Boolean(session?.user);
+  const toggle = document.getElementById("account-toggle");
+  const forms = document.getElementById("auth-forms");
+  const user = document.getElementById("auth-user");
+  const actions = document.getElementById("auth-signed-in-actions");
+  toggle.textContent = signedIn ? "MY ACCOUNT" : "ACCOUNT / LOGIN";
+  forms.hidden = signedIn;
+  user.hidden = !signedIn;
+  actions.hidden = !signedIn;
+  user.textContent = signedIn ? "SIGNED IN: " + session.user.email : "";
+  if (signedIn) setAuthMessage("Account connected. Cloud garage sync is the next setup step.");
+}
+
+async function signIn() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+  if (!email || !password) return setAuthMessage("Enter your email and password.", true);
+  setAuthMessage("Signing in...");
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) return setAuthMessage(error.message, true);
+  updateAuthUI(data.session);
+}
+
+async function signUp() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+  if (!email || !password) return setAuthMessage("Enter your email and password.", true);
+  if (password.length < 6) return setAuthMessage("Password must be at least 6 characters.", true);
+  setAuthMessage("Creating account...");
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) return setAuthMessage(error.message, true);
+  if (data.session) {
+    updateAuthUI(data.session);
+    setAuthMessage("Account created and signed in.");
+  } else {
+    setAuthMessage("Account created. Check your email for the confirmation link, then sign in.");
+  }
+}
+
+async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) return setAuthMessage(error.message, true);
+  updateAuthUI(null);
+  setAuthMessage("Signed out. Your local garage data remains on this device.");
+}
+
+async function initializeAuth() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) setAuthMessage(error.message, true);
+  updateAuthUI(data?.session || null);
+  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+}
+
+initializeAuth();
+
   function openProjectForm() {
   const form = document.getElementById("project-form");
   form.hidden = false;
