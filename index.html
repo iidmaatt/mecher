@@ -1858,12 +1858,14 @@ async function writeGarageToCloud(userId) {
   if (!userId || cloudSyncBusy) return;
   cloudSyncBusy = true;
   const versionAtStart = cloudChangeVersion;
+  let saveSucceeded = false;
   try {
     const snapshot = buildGarageSnapshot();
     const { data, error } = await supabaseClient.from("user_garages").upsert({
       user_id: userId, garage_data: snapshot, updated_at: new Date().toISOString()
     }, { onConflict: "user_id" }).select("updated_at").single();
     if (error) throw error;
+    saveSucceeded = true;
     lastCloudUpdatedAt = data.updated_at;
     if (versionAtStart === cloudChangeVersion) {
       cloudSyncDirty = false;
@@ -1872,7 +1874,7 @@ async function writeGarageToCloud(userId) {
   } catch (error) { setAuthMessage("Cloud save failed: " + error.message, true); }
   finally {
     cloudSyncBusy = false;
-    if (cloudSyncDirty && cloudSyncReady) {
+    if (saveSucceeded && cloudSyncDirty && cloudSyncReady) {
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => writeGarageToCloud(activeCloudUserId), 700);
     }
