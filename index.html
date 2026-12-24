@@ -1667,19 +1667,30 @@ footer {
 }
 
 
-/* ANALOG SCALE: one reliable tick layer, using a single Safari-safe mask */
+/* ANALOG SCALE: explicit visible tick layer */
 .gauge::before {
-  display: none;
+  display: none !important;
 }
 .gauge-ticks {
-  inset: 7px;
-  background: repeating-conic-gradient(
+  position: absolute !important;
+  display: block !important;
+  inset: 7px !important;
+  z-index: 3 !important;
+  opacity: 1 !important;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: repeating-conic-gradient(
     from 225deg,
-    #d8c18d 0deg 1.4deg,
-    transparent 1.4deg 5deg
-  );
-  -webkit-mask: radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%);
-  mask: radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%);
+    #e2c98f 0deg 1.5deg,
+    transparent 1.5deg 5deg
+  ) !important;
+  background-color: transparent !important;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-image: radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%);
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
