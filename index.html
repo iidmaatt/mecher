@@ -1572,6 +1572,100 @@ footer {
   text-shadow: 0 0 8px var(--gauge-soft, transparent);
 }
 
+
+/* ANALOG GAUGE REFINEMENT */
+.gauge {
+  border: 3px solid #657267;
+  background:
+    radial-gradient(circle at 50% 46%, #29372e 0%, #1b261f 58%, #111914 100%);
+  box-shadow:
+    0 0 0 2px #0e130f,
+    0 0 0 4px #a88b55,
+    inset 0 0 0 1px #aeb8a9,
+    inset 0 0 28px #000000aa,
+    0 7px 16px #00000088;
+}
+.gauge::before {
+  inset: 7px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 225deg,
+    #8f7950 0deg,
+    #c4a66a 125deg,
+    #8f7950 250deg,
+    transparent 250deg 360deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 0 78%, #000 80% 88%, transparent 90%);
+  mask: radial-gradient(circle, transparent 0 78%, #000 80% 88%, transparent 90%);
+  filter: none;
+  transition: filter 0.9s ease;
+}
+.gauge::after {
+  inset: 19px;
+  background:
+    radial-gradient(ellipse at 50% 28%, #334338 0%, #263329 48%, #18221b 100%);
+  box-shadow:
+    inset 0 2px 8px #00000088,
+    0 1px 0 #ffffff0c;
+}
+.gauge-ticks {
+  inset: 7px;
+  background:
+    repeating-conic-gradient(
+      from 225deg,
+      #d0b77f 0deg 0.8deg,
+      transparent 0.8deg 5deg
+    ),
+    repeating-conic-gradient(
+      from 225deg,
+      #e0c58a 0deg 1.8deg,
+      transparent 1.8deg 25deg
+    );
+  -webkit-mask:
+    radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%),
+    conic-gradient(from 225deg, #000 0deg 250deg, transparent 250deg 360deg);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle, transparent 0 72%, #000 75% 88%, transparent 90%),
+    conic-gradient(from 225deg, #000 0deg 250deg, transparent 250deg 360deg);
+  mask-composite: intersect;
+  filter: none;
+  transition: filter 0.9s ease;
+}
+.needle {
+  width: 4px;
+  height: 34%;
+  left: calc(50% - 2px);
+  top: 17%;
+  background: linear-gradient(90deg, #9b5539 0%, #f0c18a 48%, #a85e3d 100%);
+  clip-path: polygon(50% 0, 100% 91%, 50% 100%, 0 91%);
+  border-radius: 0;
+  box-shadow: 0 0 3px #c47b5066;
+}
+.center {
+  width: 14px;
+  height: 14px;
+  top: calc(50% - 7px);
+  left: calc(50% - 7px);
+  background: radial-gradient(circle at 35% 30%, #f0d7a0 0%, #b69a60 43%, #554126 100%);
+  border: 1px solid #dfc58e;
+  box-shadow:
+    0 0 0 2px #172019,
+    0 0 0 3px #8f7950,
+    inset 0 1px 2px #ffffff77,
+    0 2px 4px #000000aa;
+}
+.gauge.glow-active {
+  box-shadow:
+    0 0 0 2px #0e130f,
+    0 0 0 4px var(--gauge-color, #b69a60),
+    0 0 12px var(--gauge-glow, transparent),
+    0 0 30px var(--gauge-soft, transparent),
+    inset 0 0 0 1px #aeb8a9,
+    inset 0 0 28px #000000aa,
+    0 7px 16px #00000088;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
