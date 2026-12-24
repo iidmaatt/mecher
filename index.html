@@ -1726,6 +1726,38 @@ footer {
   transform: translate(-50%, -50%);
 }
 
+
+/* SEGMENTED ANALOG SCALE: individual marks for reliable Safari rendering */
+.gauge::before,
+.gauge-ticks,
+.gauge-scale-value {
+  display: none !important;
+}
+.gauge .gauge-segment {
+  display: block;
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: calc(50% - 4px);
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  transform-origin: center center;
+  background: linear-gradient(90deg, #806a43 0%, #e1c98e 48%, #9b8051 100%);
+  border: 1px solid #d5bd83;
+  box-shadow: 0 0 3px #b69a6040, inset 0 0 1px #fff4d0;
+  z-index: 2 !important;
+  pointer-events: none;
+}
+.gauge .gauge-segment-major {
+  height: 12px;
+  top: calc(50% - 6px);
+  width: 4px;
+  left: calc(50% - 2px);
+  background: linear-gradient(90deg, #a48650 0%, #f0d9a0 48%, #ad8d55 100%);
+  border-color: #e4ce99;
+  box-shadow: 0 0 5px #c5a96a66, inset 0 0 1px #fff8df;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1771,20 +1803,34 @@ footer {
     <div class="gauges">
 
       <div class="gauge">
-         <div class="gauge-ticks"></div>
-         <span class="gauge-scale-value scale-zero">0</span>
-         <span class="gauge-scale-value scale-mid">50</span>
-         <span class="gauge-scale-value scale-full">100</span>
+         <span class="gauge-segment" style="transform: rotate(-120deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-96deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-72deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-48deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-24deg) translateY(-78px)"></span>
+         <span class="gauge-segment gauge-segment-major" style="transform: rotate(0deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(24deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(48deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(72deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(96deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(120deg) translateY(-78px)"></span>
         <div class="gauge-label">TASK COMPLETION</div>
         <div class="gauge-number" id="task-completion-value">0%</div>
         <div class="needle" id="needle1"></div>
         <div class="center"></div>
       </div>
       <div class="gauge">
-         <div class="gauge-ticks"></div>
-         <span class="gauge-scale-value scale-zero">0</span>
-         <span class="gauge-scale-value scale-mid">50</span>
-         <span class="gauge-scale-value scale-full">100</span>
+         <span class="gauge-segment" style="transform: rotate(-120deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-96deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-72deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-48deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(-24deg) translateY(-78px)"></span>
+         <span class="gauge-segment gauge-segment-major" style="transform: rotate(0deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(24deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(48deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(72deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(96deg) translateY(-78px)"></span>
+         <span class="gauge-segment" style="transform: rotate(120deg) translateY(-78px)"></span>
         <div class="gauge-label">MAINTENANCE</div>
         <div class="gauge-number" id="maintenance-status-value">0%</div>
         <div class="needle" id="needle2"></div>
