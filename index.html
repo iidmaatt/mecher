@@ -2097,6 +2097,8 @@ let activeCloudUserId = null, cloudSyncReady = false, cloudSyncDirty = false;
 let cloudSyncTimer = null, cloudPollTimer = null, lastCloudUpdatedAt = null;
 let cloudSyncBusy = false, applyingCloudData = false, cloudChangeVersion = 0;
 let systemCheckCompleted = false;
+let dashboardTaskPercent = 0;
+let dashboardMaintenancePercent = 0;
 
 function readLocalProjects() {
   try { return JSON.parse(localStorage.getItem("wrenchlogProjects") || "[]"); }
@@ -3019,8 +3021,13 @@ function updateWorkshopStatus() {
     ? Math.round(((totalMaintenance - overdueMaintenance) / totalMaintenance) * 100)
     : 0;
 
-  document.getElementById("task-completion-value").textContent = taskPercent + "%";
-  document.getElementById("maintenance-status-value").textContent = maintenancePercent + "%";
+  dashboardTaskPercent = taskPercent;
+  dashboardMaintenancePercent = maintenancePercent;
+
+  document.getElementById("task-completion-value").textContent =
+    (systemCheckCompleted ? taskPercent : 0) + "%";
+  document.getElementById("maintenance-status-value").textContent =
+    (systemCheckCompleted ? maintenancePercent : 0) + "%";
   if (systemCheckCompleted) {
     document.getElementById("needle1").style.transform = "rotate(" + (-120 + taskPercent * 2.4) + "deg)";
     document.getElementById("needle2").style.transform = "rotate(" + (-120 + maintenancePercent * 2.4) + "deg)";
@@ -3212,17 +3219,23 @@ function printServiceReport() {
   window.print();
 }
 
+function animateGaugeNumber(element, target, duration) {
+  const startTime = Date.now();
+  const timer = setInterval(() => {
+    const progress = Math.min((Date.now() - startTime) / duration, 1);
+    const value = Math.round(target * progress);
+    element.textContent = value + "%";
+    if (progress >= 1) clearInterval(timer);
+  }, 25);
+}
+
 function startSystem() {
   const button = document.querySelector(".start-button");
   const needle1 = document.getElementById("needle1");
   const needle2 = document.getElementById("needle2");
 
-  const taskPercent = Number(
-    document.getElementById("task-completion-value").textContent.replace("%", "")
-  ) || 0;
-  const maintenancePercent = Number(
-    document.getElementById("maintenance-status-value").textContent.replace("%", "")
-  ) || 0;
+  const taskPercent = dashboardTaskPercent;
+  const maintenancePercent = dashboardMaintenancePercent;
 
   const taskTarget = -120 + taskPercent * 2.4;
   const maintenanceTarget = -120 + maintenancePercent * 2.4;
@@ -3230,6 +3243,9 @@ function startSystem() {
   systemCheckCompleted = false;
   button.disabled = true;
   button.textContent = "SYSTEM CHECKING...";
+
+  animateGaugeNumber(document.getElementById("task-completion-value"), taskPercent, 2500);
+  animateGaugeNumber(document.getElementById("maintenance-status-value"), maintenancePercent, 2500);
 
   document.querySelectorAll(".gauge").forEach(gauge => {
     gauge.classList.remove("glow-active");
