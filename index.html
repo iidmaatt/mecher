@@ -2740,7 +2740,7 @@ main > .page-heading .subtitle {
 #total-vehicles,
 #open-tasks,
 #completed-tasks,
-.maintenance-count {
+.workshop-maintenance-status .maintenance-count {
   color: #e1c98f;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3501,7 +3501,12 @@ function renderMaintenance() {
   let upcoming = 0;
   let clear = 0;
 
-  // Lasketaan kaikkien autojen kilometriperusteiset huollot
+  // Lasketaan kaikkien autojen päivämäärä- ja kilometriperusteiset huollot
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const soon = new Date(today);
+  soon.setDate(soon.getDate() + 30);
+
   projects.forEach(project => {
     const key = project.registration ||
       [project.make, project.model, project.year].join("_");
@@ -3510,27 +3515,32 @@ function renderMaintenance() {
       localStorage.getItem("wrenchlogMaintenance_" + key) || "[]"
     );
 
-    const currentMileage = Number(project.mileage);
-
-    if (!Number.isFinite(currentMileage) || project.mileage === "") {
-      return;
-    }
-
     maintenance.forEach(item => {
-      if (item.type !== "mileage" || !item.mileage) return;
+      if (item.type === "date" && item.date) {
+        const dueDate = new Date(item.date + "T00:00:00");
+        if (Number.isNaN(dueDate.getTime())) return;
 
-      const targetMileage = Number(item.mileage);
+        if (dueDate < today) {
+          overdue++;
+        } else if (dueDate <= soon) {
+          upcoming++;
+        } else {
+          clear++;
+        }
+      } else if (item.type === "mileage" && item.mileage) {
+        const currentMileage = Number(project.mileage);
+        const targetMileage = Number(item.mileage);
+        if (!Number.isFinite(currentMileage) || project.mileage === "" ||
+            !Number.isFinite(targetMileage)) return;
 
-      if (!Number.isFinite(targetMileage)) return;
-
-      const kmLeft = targetMileage - currentMileage;
-
-      if (kmLeft < 0) {
-        overdue++;
-      } else if (kmLeft <= 1000) {
-        upcoming++;
-      } else {
-        clear++;
+        const kmLeft = targetMileage - currentMileage;
+        if (kmLeft < 0) {
+          overdue++;
+        } else if (kmLeft <= 1000) {
+          upcoming++;
+        } else {
+          clear++;
+        }
       }
     });
   });
