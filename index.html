@@ -2821,6 +2821,79 @@ button:focus-visible,
 }
 
 
+
+/* VEHICLE WORKSPACE NAVIGATION */
+.vehicle-workspace-heading {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  gap:18px; margin:8px 0 24px; padding:24px;
+  background:linear-gradient(135deg,#1b241e,#111613 72%);
+  border:1px solid #303a33; border-radius:14px;
+}
+.workspace-eyebrow {
+  margin:0 0 8px; color:var(--accent); font-size:9px;
+  font-weight:700; letter-spacing:2px;
+}
+.vehicle-workspace-heading h2 {
+  margin:0 0 10px; color:var(--text); font-size:clamp(23px,4vw,30px);
+  letter-spacing:-.7px;
+}
+#detail-info { display:flex; flex-wrap:wrap; gap:7px 18px; }
+#detail-info p { margin:0; color:var(--muted); font-size:11px; }
+.workspace-back-button {
+  flex-shrink:0; padding:10px 12px; background:transparent;
+  color:#c7cfc8; border:1px solid #3a463d; border-radius:7px;
+  font:600 9px 'Inter',sans-serif; letter-spacing:.8px; cursor:pointer;
+}
+.workspace-back-button:hover { border-color:var(--accent); color:var(--accent); }
+.vehicle-tabs {
+  display:flex; gap:5px; overflow-x:auto; margin:0 0 18px; padding:5px;
+  background:#101512; border:1px solid #29312c; border-radius:10px;
+  scrollbar-width:thin;
+}
+.vehicle-tab {
+  flex:1 0 auto; min-height:40px; padding:10px 16px;
+  background:transparent; color:#8c968e; border:1px solid transparent;
+  border-radius:7px; font:700 9px 'Inter',sans-serif;
+  letter-spacing:1px; cursor:pointer;
+}
+.vehicle-tab:hover { color:var(--text); background:#1b241e; }
+.vehicle-tab.active {
+  color:#17130c; background:var(--accent); border-color:var(--accent);
+}
+.vehicle-tab-panel[hidden] { display:none !important; }
+.vehicle-tab-panel > .section { margin-top:0; }
+.vehicle-overview-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+.vehicle-overview-actions .action-button { flex:1; }
+.vehicle-overview-summary {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+}
+.vehicle-overview-stat {
+  padding:15px; background:#101512; border:1px solid #29312c; border-radius:9px;
+}
+.vehicle-overview-stat span {
+  display:block; margin-bottom:7px; color:var(--muted);
+  font-size:9px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+}
+.vehicle-overview-stat strong { color:var(--text); font-size:17px; font-weight:600; }
+.tab-section-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:15px; }
+.tab-section-heading h2 { margin-bottom:6px; }
+.tab-section-heading .section-description { margin-top:0; }
+.vehicle-timeline { position:relative; display:flex; flex-direction:column; gap:12px; margin-top:20px; }
+.vehicle-timeline .work-entry { position:relative; margin:0; padding:16px 18px 16px 22px; background:#101512; border:1px solid #303a33; border-left:3px solid var(--accent); border-radius:9px; }
+.vehicle-timeline .work-entry h3 { margin:0 0 8px; color:var(--text); font-size:13px; }
+.vehicle-timeline .work-entry p { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.55; }
+.vehicle-timeline .timeline-kind { color:var(--accent); font-size:9px; font-weight:700; letter-spacing:1.2px; }
+.vehicle-timeline .timeline-empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed #3a463d; border-radius:9px; }
+@media (max-width:600px) {
+  .vehicle-workspace-heading { flex-direction:column; padding:18px; }
+  .workspace-back-button { align-self:flex-start; }
+  .vehicle-tabs { gap:3px; }
+  .vehicle-tab { padding:10px 12px; font-size:8px; }
+  .vehicle-overview-actions { flex-direction:column; }
+  .vehicle-overview-summary { grid-template-columns:1fr 1fr; }
+  .tab-section-heading { flex-direction:column; }
+  .tab-section-heading .action-button { width:100%; }
+}
 /* MOBILE GAUGE ALIGNMENT */
 @media (max-width: 560px) {
   .gauges {
@@ -2963,180 +3036,128 @@ button:focus-visible,
       </div>
     </div>
         <div id="project-details" hidden>
+  <div class="vehicle-workspace-heading">
+    <div>
+      <p class="workspace-eyebrow">VEHICLE WORKSPACE</p>
       <h2 id="detail-title">VEHICLE NAME</h2>
+      <div id="detail-info"></div>
+    </div>
+    <button type="button" class="workspace-back-button" onclick="closeProjectDetails()">← ALL VEHICLES</button>
+  </div>
 
-      <div class="vehicle-info-row">
-  <div id="detail-info"></div>
+  <nav class="vehicle-tabs" aria-label="Vehicle sections">
+    <button type="button" class="vehicle-tab active" data-tab="overview" onclick="switchVehicleTab('overview', this)">OVERVIEW</button>
+    <button type="button" class="vehicle-tab" data-tab="timeline" onclick="switchVehicleTab('timeline', this)">TIMELINE</button>
+    <button type="button" class="vehicle-tab" data-tab="tasks" onclick="switchVehicleTab('tasks', this)">TASKS</button>
+    <button type="button" class="vehicle-tab" data-tab="maintenance" onclick="switchVehicleTab('maintenance', this)">MAINTENANCE</button>
+  </nav>
 
-  <button
-    type="button"
-    id="edit-vehicle-button"
-    class="edit-vehicle-button"
-    onclick="openVehicleEditForm()">
-    EDIT
-  </button>
-</div>
-<button type="button" class="action-button report-button" onclick="printServiceReport()">
-  EXPORT SERVICE HISTORY
-</button>
-<form id="edit-vehicle-form" hidden onsubmit="saveVehicleChanges(event)">
+  <section class="vehicle-tab-panel active" data-panel="overview">
+    <div class="vehicle-overview-actions">
+      <button type="button" id="edit-vehicle-button" class="action-button" onclick="openVehicleEditForm()">EDIT VEHICLE</button>
+      <button type="button" class="action-button report-button" onclick="printServiceReport()">EXPORT SERVICE HISTORY</button>
+    </div>
 
-  <label for="edit-registration">Registration</label>
-  <input type="text" id="edit-registration">
-
-  <label for="edit-make">Make</label>
-  <input type="text" id="edit-make" required>
-
-  <label for="edit-model">Model</label>
-  <input type="text" id="edit-model" required>
-
-  <label for="edit-year">Year</label>
-  <input type="number" id="edit-year">
-
-  <label for="edit-engine">Engine</label>
-  <input type="text" id="edit-engine">
-
-  <label for="edit-mileage">Mileage (km)</label>
-  <input type="number" id="edit-mileage">
-
-  <button type="submit">SAVE CHANGES</button>
-
-  <button type="button" class="action-button" onclick="cancelVehicleEdit()">
-    CANCEL
-  </button>
-
-</form>
-
-
-         <button type="button" class="delete-vehicle-button" onclick="deleteVehicle()">
-  DELETE VEHICLE
-</button>
+    <form id="edit-vehicle-form" hidden onsubmit="saveVehicleChanges(event)">
+      <label for="edit-registration">Registration</label>
+      <input type="text" id="edit-registration">
+      <label for="edit-make">Make</label>
+      <input type="text" id="edit-make" required>
+      <label for="edit-model">Model</label>
+      <input type="text" id="edit-model" required>
+      <label for="edit-year">Year</label>
+      <input type="number" id="edit-year">
+      <label for="edit-engine">Engine</label>
+      <input type="text" id="edit-engine">
+      <label for="edit-mileage">Mileage (km)</label>
+      <input type="number" id="edit-mileage">
+      <button type="submit">SAVE CHANGES</button>
+      <button type="button" class="action-button" onclick="cancelVehicleEdit()">CANCEL</button>
+    </form>
 
     <div class="section">
-  <h2>WORK LOG</h2>
- <button type="button" class="action-button" onclick="openWorkLogForm()">
-  + NEW ENTRY
-</button>
-<form id="work-log-form" hidden>
-    <label>Date</label>
-    <input type="date" id="work-date" required>
+      <h2>VEHICLE OVERVIEW</h2>
+      <p class="section-description">Your vehicle details and service record at a glance.</p>
+      <div id="vehicle-overview-summary" class="vehicle-overview-summary"></div>
+    </div>
 
-    <label>Work performed</label>
-    <textarea
-      id="work-description"
-      placeholder="Describe the work..."
-      required
-    ></textarea>
+    <button type="button" class="delete-vehicle-button" onclick="deleteVehicle()">DELETE VEHICLE</button>
+  </section>
 
-    <label>Odometer (km)</label>
-    <input
-      type="number"
-      id="work-mileage"
-      placeholder="390000"
-    >
-
-    <label>Parts and materials</label>
-    <input
-      type="text"
-      id="work-parts"
-      placeholder="Oil, filters, bolts..."
-    >
-
-    <label>Cost (€)</label>
-    <input
-      type="number"
-      id="work-cost"
-      placeholder="0"
-      step="0.01"
-    >
-
-    <button type="submit">SAVE ENTRY</button>
-  </form>
-
-  <div id="work-log-list">
-    <p>No work entries yet.</p>
-  </div>
-</div>
-
-           <div class="section">
-       <h2>TASKS</h2>
-<p class="section-description">
-  Repair jobs and project tasks for this vehicle.
-</p>
-
-        <form id="task-form" onsubmit="addTask(event)">
-  <input
-    type="text"
-    id="task-input"
-    placeholder="Enter a new task..."
-    required
-  >
-  <button type="submit">
-    + ADD TASK
-  </button>
-</form>
-
-        <div id="task-list">
-          <p>No tasks added yet.</p>
+  <section class="vehicle-tab-panel" data-panel="timeline" hidden>
+    <div class="section">
+      <div class="tab-section-heading">
+        <div>
+          <h2>VEHICLE TIMELINE</h2>
+          <p class="section-description">A chronological record of work and completed project tasks.</p>
         </div>
+        <button type="button" class="action-button" onclick="openWorkLogForm()">+ NEW ENTRY</button>
       </div>
+      <form id="work-log-form" hidden>
+        <label>Date</label>
+        <input type="date" id="work-date" required>
+        <label>Work performed</label>
+        <textarea id="work-description" placeholder="Describe the work..." required></textarea>
+        <label>Odometer (km)</label>
+        <input type="number" id="work-mileage" placeholder="390000">
+        <label>Parts and materials</label>
+        <input type="text" id="work-parts" placeholder="Oil, filters, bolts...">
+        <label>Cost (€)</label>
+        <input type="number" id="work-cost" placeholder="0" step="0.01">
+        <button type="submit">SAVE ENTRY</button>
+      </form>
+      <div id="work-log-list" class="vehicle-timeline">
+        <p>No timeline events yet.</p>
+      </div>
+    </div>
+  </section>
 
-     <div class="section">
-  <h2>NOTES</h2>
-  <p>No notes yet.</p>
-</div>
+  <section class="vehicle-tab-panel" data-panel="tasks" hidden>
+    <div class="section">
+      <h2>TASKS</h2>
+      <p class="section-description">Repair jobs and project tasks for this vehicle.</p>
+      <form id="task-form" onsubmit="addTask(event)">
+        <input type="text" id="task-input" placeholder="Enter a new task..." required>
+        <button type="submit">+ ADD TASK</button>
+      </form>
+      <div id="task-list"><p>No tasks added yet.</p></div>
+    </div>
+  </section>
 
-<div class="section">
-  <h2>MAINTENANCE</h2>
-<p class="section-description">
-  Scheduled service and maintenance reminders.
-</p>
-
-<button type="button" class="action-button" onclick="openMaintenanceForm()">
-  + ADD MAINTENANCE
-</button>
-
-<div id="maintenance-form" class="maintenance-form" hidden>
-
-  <div class="maintenance-form-header">
-    <span>NEW SERVICE REMINDER</span>
-    <span class="maintenance-status">● NEW</span>
-  </div>
-
-  <div class="maintenance-field">
-    <label for="maintenance-name">SERVICE TASK</label>
-    <input type="text" id="maintenance-name" placeholder="e.g. Oil change">
-  </div>
-
-  <div class="maintenance-field">
-    <label for="maintenance-type">REMINDER TYPE</label>
-   <select id="maintenance-type" onchange="updateMaintenanceFields()">
-      <option value="mileage">By mileage</option>
-      <option value="date">By date</option>
-    </select>
-  </div>
-
-  <div class="maintenance-field" id="maintenance-mileage-field">
-    <label for="maintenance-mileage">TARGET MILEAGE (KM)</label>
-    <input type="number" id="maintenance-mileage" placeholder="e.g. 250000">
-  </div>
-
-  <div class="maintenance-field" id="maintenance-date-field" hidden>
-    <label for="maintenance-date">TARGET DATE</label>
-    <input type="date" id="maintenance-date">
-  </div>
-
-  <button type="button" class="action-button" onclick="saveMaintenance()">
-    SAVE REMINDER
-  </button>
-
-</div>
-
-</div>
-
-  <div id="maintenance-list">
-    <p>No maintenance reminders yet.</p>
-  </div>
+  <section class="vehicle-tab-panel" data-panel="maintenance" hidden>
+    <div class="section">
+      <h2>MAINTENANCE</h2>
+      <p class="section-description">Scheduled service and maintenance reminders.</p>
+      <button type="button" class="action-button" onclick="openMaintenanceForm()">+ ADD MAINTENANCE</button>
+      <div id="maintenance-form" class="maintenance-form" hidden>
+        <div class="maintenance-form-header">
+          <span>NEW SERVICE REMINDER</span>
+          <span class="maintenance-status">● NEW</span>
+        </div>
+        <div class="maintenance-field">
+          <label for="maintenance-name">SERVICE TASK</label>
+          <input type="text" id="maintenance-name" placeholder="e.g. Oil change">
+        </div>
+        <div class="maintenance-field">
+          <label for="maintenance-type">REMINDER TYPE</label>
+          <select id="maintenance-type" onchange="updateMaintenanceFields()">
+            <option value="mileage">By mileage</option>
+            <option value="date">By date</option>
+          </select>
+        </div>
+        <div class="maintenance-field" id="maintenance-mileage-field">
+          <label for="maintenance-mileage">TARGET MILEAGE (KM)</label>
+          <input type="number" id="maintenance-mileage" placeholder="e.g. 250000">
+        </div>
+        <div class="maintenance-field" id="maintenance-date-field" hidden>
+          <label for="maintenance-date">TARGET DATE</label>
+          <input type="date" id="maintenance-date">
+        </div>
+        <button type="button" class="action-button" onclick="saveMaintenance()">SAVE REMINDER</button>
+      </div>
+      <div id="maintenance-list"><p>No maintenance reminders yet.</p></div>
+    </div>
+  </section>
 </div>
         <div id="project-form" hidden>
       <h2>NEW VEHICLE</h2>
@@ -3503,6 +3524,7 @@ initializeAuth();
 
   updateMaintenanceFields();
   renderMaintenance();
+  renderVehicleOverview();
   updateWorkshopStatus();
   scheduleGarageCloudSave();
 }
@@ -3841,6 +3863,35 @@ renderProjects();
  let activeProjectKey = null;
 let activeProject = null;
 
+function switchVehicleTab(tabName, button) {
+  document.querySelectorAll(".vehicle-tab").forEach(tab => {
+    const active = tab.dataset.tab === tabName;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".vehicle-tab-panel").forEach(panel => {
+    const active = panel.dataset.panel === tabName;
+    panel.hidden = !active;
+    panel.classList.toggle("active", active);
+  });
+}
+function renderVehicleOverview() {
+  if (!activeProject || !activeProjectKey) return;
+  const work = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]");
+  const tasks = JSON.parse(localStorage.getItem("wrenchlogTasks_" + activeProjectKey) || "[]");
+  const maintenance = JSON.parse(localStorage.getItem("wrenchlogMaintenance_" + activeProjectKey) || "[]");
+  const completed = tasks.filter(task => task.done).length;
+  const totalCost = work.reduce((sum, entry) => {
+    const amount = Number(String(entry.cost || "0").replace(",", "."));
+    return sum + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
+  document.getElementById("vehicle-overview-summary").innerHTML = [
+    ["WORK ENTRIES", work.length],
+    ["COMPLETED TASKS", completed + " / " + tasks.length],
+    ["MAINTENANCE REMINDERS", maintenance.length],
+    ["RECORDED COST", totalCost.toLocaleString("fi-FI", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €"]
+  ].map(([label,value]) => '<div class="vehicle-overview-stat"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
+}
 function openProjectDetails(project) {
   document.getElementById("project-list").hidden = true;
   document.getElementById("project-form").hidden = true;
@@ -3865,6 +3916,7 @@ function openProjectDetails(project) {
   renderTasks();
   renderWorkLog();
   renderMaintenance();
+  renderVehicleOverview();
 }
 function openVehicleEditForm() {
   if (!activeProject) return;
@@ -4001,6 +4053,7 @@ document.getElementById("edit-vehicle-button").hidden = true;
   renderTasks();
   renderWorkLog();
   renderMaintenance();
+  renderVehicleOverview();
   scheduleGarageCloudSave();
 }
  function deleteVehicle() {
@@ -4121,6 +4174,8 @@ deleteButton.addEventListener("click", () => {
       );
 
       renderTasks();
+      renderWorkLog();
+      renderVehicleOverview();
       updateWorkshopStatus();
       scheduleGarageCloudSave();
     });
@@ -4235,6 +4290,7 @@ function closeProjectDetails() {
   document.getElementById("project-details").hidden = true;
   document.getElementById("project-list").hidden = false;
   document.getElementById("projects-header").hidden = false;
+  switchVehicleTab("overview");
 }
   function saveWorkEntry(event) {
   event.preventDefault();
@@ -4261,45 +4317,59 @@ function closeProjectDetails() {
   document.getElementById("work-log-form").reset();
 
   renderWorkLog();
+  renderVehicleOverview();
   scheduleGarageCloudSave();
 }
 
 function renderWorkLog() {
-  const entries = JSON.parse(
-    localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]"
-  );
-
+  const entries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]");
+  const tasks = JSON.parse(localStorage.getItem("wrenchlogTasks_" + activeProjectKey) || "[]");
   const list = document.getElementById("work-log-list");
+  const events = [];
+
+  entries.forEach(entry => events.push({
+    date: entry.date || "",
+    kind: "SERVICE ENTRY",
+    title: entry.description || "Work performed",
+    details: [
+      entry.mileage ? Number(entry.mileage).toLocaleString("fi-FI") + " km" : "",
+      entry.parts ? "Parts: " + entry.parts : "",
+      "Cost: " + (entry.cost || "0") + " €"
+    ].filter(Boolean).join(" · ")
+  }));
+
+  tasks.filter(task => task.done).forEach(task => events.push({
+    date: "",
+    kind: "COMPLETED TASK",
+    title: task.text || "Completed task",
+    details: "Marked as completed"
+  }));
+
+  events.sort((a,b) => (b.date || "").localeCompare(a.date || ""));
   list.innerHTML = "";
 
-  if (entries.length === 0) {
-    list.innerHTML = "<p>No work entries yet.</p>";
+  if (!events.length) {
+    list.innerHTML = '<div class="timeline-empty">No timeline events yet. Add a service entry or complete a project task to start your vehicle history.</div>';
     return;
   }
 
-  entries.slice().reverse().forEach(entry => {
-    const item = document.createElement("div");
+  events.forEach(event => {
+    const item = document.createElement("article");
     item.className = "work-entry";
-
+    const kind = document.createElement("div");
+    kind.className = "timeline-kind";
+    kind.textContent = event.kind;
     const title = document.createElement("h3");
-    title.textContent = entry.description;
-
+    title.textContent = event.title;
+    const date = document.createElement("p");
+    date.textContent = event.date ? new Date(event.date + "T00:00:00").toLocaleDateString("fi-FI") : "Date not recorded";
     const details = document.createElement("p");
-    details.textContent =
-      "Date: " + entry.date +
-      " | Mileage: " + (entry.mileage || "Not specified") +
-      " km";
-
-    const parts = document.createElement("p");
-    parts.textContent = "Parts: " + (entry.parts || "None specified");
-
-    const cost = document.createElement("p");
-    cost.textContent = "Cost: " + (entry.cost || "0") + " €";
-
-    item.append(title, details, parts, cost);
+    details.textContent = event.details;
+    item.append(kind,title,date,details);
     list.appendChild(item);
   });
 }
+
 function escapeReportText(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
