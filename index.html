@@ -3243,6 +3243,8 @@ function applyGarageSnapshot(snapshot) {
     if (current) openProjectDetails(current);
     else closeProjectDetails();
   }
+  renderMaintenance();
+  updateWorkshopStatus();
 }
 async function writeGarageToCloud(userId) {
   if (!userId || cloudSyncBusy) return;
@@ -4394,6 +4396,7 @@ function startSystem() {
   }, 1250);
 }
 
+renderMaintenance();
 updateWorkshopStatus();
 </script>
 
