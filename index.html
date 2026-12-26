@@ -3303,7 +3303,10 @@ async function connectGarageToCloud(session) {
     .select("garage_data, updated_at").eq("user_id", userId).maybeSingle();
   if (error) { setAuthMessage("Cloud connection failed: " + error.message, true); return; }
   if (data) {
-    if (readLocalProjects().length > 0) {
+    const localSnapshot = buildGarageSnapshot();
+    const localHasGarage = localSnapshot.projects.length > 0;
+    const localMatchesCloud = JSON.stringify(localSnapshot) === JSON.stringify(data.garage_data);
+    if (localHasGarage && !localMatchesCloud) {
       const useCloud = confirm("A garage already exists in your cloud account. Replace the garage saved on this device with the cloud garage? Your local data will be replaced.");
       if (!useCloud) { setAuthMessage("Cloud sync paused. Your local garage was kept on this device."); return; }
     }
