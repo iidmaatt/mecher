@@ -3217,6 +3217,15 @@ function buildGarageSnapshot() {
   });
   return { projects, records };
 }
+function stableGarageStringify(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableGarageStringify).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ":" + stableGarageStringify(value[key])
+    ).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
 function applyGarageSnapshot(snapshot) {
   if (!snapshot || !Array.isArray(snapshot.projects) || !snapshot.records || typeof snapshot.records !== "object")
     throw new Error("Cloud garage data has an unexpected format.");
@@ -3305,7 +3314,7 @@ async function connectGarageToCloud(session) {
   if (data) {
     const localSnapshot = buildGarageSnapshot();
     const localHasGarage = localSnapshot.projects.length > 0;
-    const localMatchesCloud = JSON.stringify(localSnapshot) === JSON.stringify(data.garage_data);
+    const localMatchesCloud = stableGarageStringify(localSnapshot) === stableGarageStringify(data.garage_data);
     if (localHasGarage && !localMatchesCloud) {
       const useCloud = confirm("A garage already exists in your cloud account. Replace the garage saved on this device with the cloud garage? Your local data will be replaced.");
       if (!useCloud) { setAuthMessage("Cloud sync paused. Your local garage was kept on this device."); return; }
