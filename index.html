@@ -2810,6 +2810,21 @@ button:focus-visible,
   }
 }
 
+
+/* MOBILE GAUGE ALIGNMENT */
+@media (max-width: 560px) {
+  .gauges {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: clamp(8px, 2.5vw, 16px);
+  }
+  .gauges .gauge {
+    flex: 0 1 calc(50% - 8px);
+    width: calc(50% - 8px);
+    min-width: 0;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
