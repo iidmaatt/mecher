@@ -2739,7 +2739,8 @@ main > .page-heading .subtitle {
 }
 #total-vehicles,
 #open-tasks,
-#completed-tasks {
+#completed-tasks,
+.maintenance-count {
   color: #e1c98f;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3524,14 +3525,14 @@ function renderMaintenance() {
     });
   });
 
-  document.getElementById("overdue-maintenance").textContent =
-    "Overdue: " + overdue;
+  document.getElementById("overdue-maintenance").innerHTML =
+    'Overdue: <span class="maintenance-count">' + overdue + '</span>';
 
-  document.getElementById("upcoming-maintenance").textContent =
-    "Upcoming: " + upcoming;
+  document.getElementById("upcoming-maintenance").innerHTML =
+    'Upcoming: <span class="maintenance-count">' + upcoming + '</span>';
 
-  document.getElementById("clear-maintenance").textContent =
-    "All clear: " + clear;
+  document.getElementById("clear-maintenance").innerHTML =
+    'All clear: <span class="maintenance-count">' + clear + '</span>';
 
   // Näytetään edelleen vain avatun auton muistutuslista
   const maintenance = JSON.parse(
