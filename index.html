@@ -3934,7 +3934,7 @@ function formatEuro(value) {
 function renderCostAnalytics() {
   if (!activeProject || !activeProjectKey) return;
   const entries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]");
-  const datedEntries = entries.filter(entry => /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date || ""));
+  const datedEntries = entries.filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry.date || ""));
   const years = [...new Set(datedEntries.map(entry => entry.date.slice(0,4)))].sort((a,b) => b.localeCompare(a));
   const select = document.getElementById("cost-year-select");
   const previousSelection = select.value;
@@ -3997,7 +3997,7 @@ function showCostMonth(monthIndex) {
   const select = document.getElementById("cost-year-select");
   const selectedYear = select.value;
   const entries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]")
-    .filter(entry => /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date || "") &&
+    .filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry.date || "") &&
       Number(entry.date.slice(5,7)) - 1 === monthIndex &&
       (selectedYear === "all" || entry.date.startsWith(selectedYear)))
     .sort((a,b) => a.date.localeCompare(b.date));
