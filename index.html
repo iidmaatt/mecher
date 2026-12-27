@@ -2934,6 +2934,15 @@ button:focus-visible,
   }
 }
 
+
+/* LANGUAGE SWITCH */
+.language-switch{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.12em}
+.language-switch button{padding:6px 2px;border:0;background:transparent;color:#9aa79b;font:inherit;letter-spacing:inherit;cursor:pointer;transition:color .2s ease}
+.language-switch button.active{color:#f0f0e9;font-weight:700}
+.language-switch span{color:#b69a60}
+.language-switch button:focus-visible{outline:1px solid #b69a60;outline-offset:4px}
+@media(max-width:600px){header .header-tools{gap:10px!important}.language-switch{gap:5px;font-size:9px}.status{display:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2942,7 +2951,12 @@ button:focus-visible,
 
 <header>
   <div class="logo">MECH<span>ER</span></div>
-  <div style="display:flex;align-items:center;gap:14px;">
+  <div class="header-tools" style="display:flex;align-items:center;gap:18px;">
+    <div class="language-switch" aria-label="Choose language">
+      <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+      <span>/</span>
+      <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+    </div>
     <div class="status">● SYSTEM ONLINE</div>
     <button class="account-button" id="account-toggle" type="button" onclick="toggleAccountPanel()">ACCOUNT / LOGIN</button>
   </div>
@@ -3257,6 +3271,108 @@ button:focus-visible,
 const SUPABASE_URL = "https://cxqcebyoyxlfqvpuchbr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5ytQvNK1tO1ht8KQa77J4Q_XXLz7wZI";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const MECHER_TRANSLATIONS = {
+  fi: {
+    "SYSTEM ONLINE":"JÄRJESTELMÄ TOIMINNASSA","ACCOUNT / LOGIN":"TILI / KIRJAUDU",
+    "MECHER ACCOUNT":"MECHER-TILI","Sign in to connect your garage to your account. You can still use MECHER locally without signing in.":"Kirjaudu yhdistääksesi autotallisi tiliisi. Voit käyttää MECHERiä myös paikallisesti ilman kirjautumista.",
+    "EMAIL":"SÄHKÖPOSTI","PASSWORD":"SALASANA","SIGN IN":"KIRJAUDU","CREATE ACCOUNT":"LUO TILI","SIGN OUT":"KIRJAUDU ULOS",
+    "OVERVIEW":"YLEISKATSAUS","TIMELINE":"AIKAJANA","TASKS":"TEHTÄVÄT","MAINTENANCE":"HUOLTOMUISTUTUKSET","COSTS":"KULUT",
+    "EDIT VEHICLE":"MUOKKAA AUTOA","EXPORT SERVICE HISTORY":"VIE HUOLTOHISTORIA","VEHICLE OVERVIEW":"AUTON YLEISKATSAUS",
+    "Your vehicle details and service record at a glance.":"Auton tiedot ja huoltohistoria yhdellä silmäyksellä.",
+    "SAVE CHANGES":"TALLENNA MUUTOKSET","CANCEL":"PERUUTA","DELETE VEHICLE":"POISTA AUTO",
+    "VEHICLE TIMELINE":"AUTON TAPAHTUMAT","A chronological record of work and completed project tasks.":"Aikajärjestyksessä oleva kirjaus tehdyistä töistä ja suoritetuista tehtävistä.",
+    "+ NEW ENTRY":"+ UUSI MERKINTÄ","Date":"Päivämäärä","Work performed":"Tehty työ","Describe the work...":"Kuvaile tehtyä työtä...","Odometer (km)":"Matkamittari (km)",
+    "Parts and materials":"Osat ja tarvikkeet","Oil, filters, bolts...":"Öljy, suodattimet, pultit...","Cost (€)":"Hinta (€)","SAVE ENTRY":"TALLENNA MERKINTÄ",
+    "No timeline events yet.":"Ei vielä tapahtumia aikajanalla.","Repair jobs and project tasks for this vehicle.":"Auton korjaustyöt ja projektitehtävät.",
+    "Enter a new task...":"Kirjoita uusi tehtävä...","+ ADD TASK":"+ LISÄÄ TEHTÄVÄ","No tasks added yet.":"Ei vielä lisättyjä tehtäviä.",
+    "Scheduled service and maintenance reminders.":"Ajastetut huolto- ja kunnossapitomuistutukset.","+ ADD MAINTENANCE":"+ LISÄÄ HUOLTOMUISTUTUS",
+    "NEW SERVICE REMINDER":"UUSI HUOLTOMUISTUTUS","● NEW":"● UUSI","SERVICE TASK":"HUOLTOTOIMENPIDE","e.g. Oil change":"esim. Öljynvaihto",
+    "REMINDER TYPE":"MUISTUTUKSEN TYYPPI","By mileage":"Kilometrien mukaan","By date":"Päivämäärän mukaan",
+    "TARGET MILEAGE (KM)":"TAVOITEKILOMETRIT (KM)","e.g. 250000":"esim. 250000","TARGET DATE":"TAVOITEPÄIVÄ","SAVE REMINDER":"TALLENNA MUISTUTUS",
+    "COST ANALYTICS":"KULUSEURANTA","Track your vehicle spending month by month.":"Seuraa auton kuluja kuukausittain.",
+    "Select spending year":"Valitse kuluvuosi","MONTHLY SPENDING":"KUUKAUSITTAISET KULUT",
+    "NEW VEHICLE":"UUSI AUTO","Registration number":"Rekisterinumero","Make":"Merkki","Model":"Malli","Year":"Vuosimalli","Engine":"Moottori",
+    "SAVE PROJECT":"TALLENNA AUTO","WORKSHOP STATUS":"TALLIN TILANNE","Total vehicles:":"Autoja yhteensä:","Open tasks:":"Avoimet tehtävät:","Completed tasks:":"Valmiit tehtävät:",
+    "MAINTENANCE OVERVIEW":"HUOLTOJEN YHTEENVETO","Overdue:":"Myöhässä:","Upcoming:":"Tulossa:","All clear:":"Kaikki kunnossa:",
+    "BUILT FOR THE GARAGE":"TEHTY AUTOTALLIIN","VEHICLE PROJECT":"AUTOPROJEKTI",
+    "No projects registered":"Ei tallennettuja autoja","NO PROJECTS REGISTERED":"AUTOJA EI OLE VIELÄ LISÄTTY",
+    "Add your first vehicle to start building its garage history.":"Lisää ensimmäinen autosi ja aloita sen huoltohistorian rakentaminen.",
+    "ADD VEHICLE":"LISÄÄ AUTO","OPEN PROJECT":"AVAA PROJEKTI","ALL VEHICLES":"KAIKKI AUTOT",
+    "Vehicle":"Auto","Registration":"Rekisterinumero","Mileage":"Kilometrimäärä","Not specified":"Ei määritetty",
+    "Total Spending":"Kulut yhteensä","Average per Active Month":"Keskimäärin aktiiviselta kuukaudelta","Highest Month":"Kallein kuukausi",
+    "No maintenance reminders yet.":"Ei vielä huoltomuistutuksia.","No work entries recorded yet.":"Ei vielä työmerkintöjä.",
+    "Cloud sync active. Garage saved.":"Pilvisynkronointi toimii. Autotalli tallennettu.","Cloud save failed: ":"Pilvitallennus epäonnistui: ",
+    "Cloud garage data has an unexpected format.":"Pilvitallin tiedot ovat odottamattomassa muodossa.",
+    "SERVICE HISTORY":"HUOLTOHISTORIA","Vehicle service and maintenance report":"Auton huolto- ja kunnossapitoraportti",
+    "Generated:":"Luotu:","WORK & SERVICE HISTORY":"TYÖ- JA HUOLTOHISTORIA","MAINTENANCE REMINDERS":"HUOLTOMUISTUTUKSET",
+    "PROJECT TASKS":"PROJEKTITEHTÄVÄT","Total recorded costs:":"Kirjatut kulut yhteensä:","Generated with MECHER · This report reflects the information saved in this browser.":"Luotu MECHERillä · Raportti sisältää tähän selaimeen tallennetut tiedot.",
+    "Overdue":"Myöhässä","Upcoming":"Tulossa","All clear":"Kaikki kunnossa","By mileage":"Kilometrien mukaan","By date":"Päivämäärän mukaan"
+  }
+};
+let mecherLanguage = "en";
+function mecherTranslateText(value, language) {
+  const clean = value.trim();
+  if (!clean || language === "en") return value;
+  const translated = MECHER_TRANSLATIONS.fi[clean];
+  if (!translated) return value;
+  return value.replace(clean, translated);
+}
+function applyMecherLanguage(language) {
+  mecherLanguage = language === "fi" ? "fi" : "en";
+  document.documentElement.lang = mecherLanguage;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+  textNodes.forEach(node => {
+    if (node.parentElement && node.parentElement.closest("script,style,.logo,.project-card h3,[data-user-content]")) return;
+    const original = node.__mecherEnglish || node.nodeValue;
+    if (!node.__mecherEnglish) node.__mecherEnglish = original;
+    node.nodeValue = mecherTranslateText(original, mecherLanguage);
+  });
+  document.querySelectorAll("input[placeholder],textarea[placeholder],select[aria-label]").forEach(el => {
+    const original = el.dataset.mecherEnglishPlaceholder || el.getAttribute("placeholder");
+    if (el.hasAttribute("placeholder") && !el.dataset.mecherEnglishPlaceholder) el.dataset.mecherEnglishPlaceholder = original;
+    if (el.hasAttribute("placeholder")) el.setAttribute("placeholder", mecherTranslateText(el.dataset.mecherEnglishPlaceholder, mecherLanguage));
+    if (el.hasAttribute("aria-label")) {
+      if (!el.dataset.mecherEnglishAria) el.dataset.mecherEnglishAria = el.getAttribute("aria-label");
+      el.setAttribute("aria-label", mecherTranslateText(el.dataset.mecherEnglishAria, mecherLanguage));
+    }
+  });
+  document.querySelectorAll(".language-switch [data-lang]").forEach(button => {
+    const active = button.dataset.lang === mecherLanguage;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  localStorage.setItem("mecher-language", mecherLanguage);
+}
+document.querySelectorAll(".language-switch [data-lang]").forEach(button => {
+  button.addEventListener("click", () => applyMecherLanguage(button.dataset.lang));
+});
+const mecherLanguageObserver = new MutationObserver(records => {
+  if (mecherLanguage !== "fi") return;
+  records.forEach(record => {
+    record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const original = node.__mecherEnglish || node.nodeValue;
+        if (!node.__mecherEnglish) node.__mecherEnglish = original;
+        node.nodeValue = mecherTranslateText(original, mecherLanguage);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const textNode = walker.currentNode;
+          if (textNode.parentElement && textNode.parentElement.closest("script,style,.logo,.project-card h3,[data-user-content]")) continue;
+          const original = textNode.__mecherEnglish || textNode.nodeValue;
+          if (!textNode.__mecherEnglish) textNode.__mecherEnglish = original;
+          textNode.nodeValue = mecherTranslateText(original, mecherLanguage);
+        }
+      }
+    });
+  });
+});
+mecherLanguageObserver.observe(document.body, {childList:true,subtree:true});
+applyMecherLanguage(localStorage.getItem("mecher-language") || "en");
+
 
 let activeCloudUserId = null, cloudSyncReady = false, cloudSyncDirty = false;
 let cloudSyncTimer = null, cloudPollTimer = null, lastCloudUpdatedAt = null;
