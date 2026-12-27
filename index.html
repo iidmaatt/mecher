@@ -2862,6 +2862,30 @@ button:focus-visible,
 }
 .vehicle-tab-panel[hidden] { display:none !important; }
 .vehicle-tab-panel > .section { margin-top:0; }
+.cost-analytics-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+.cost-analytics-header h2 { margin-bottom:6px; }
+.cost-analytics-header p { margin-top:0; }
+.cost-year-select { min-width:125px; padding:10px 12px; background:var(--surface-input); color:var(--text); border:1px solid #3b463e; border-radius:7px; font:600 11px 'Inter',sans-serif; }
+.cost-stat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0 24px; }
+.cost-stat { min-width:0; padding:15px; background:#101512; border:1px solid #29312c; border-radius:9px; }
+.cost-stat span { display:block; margin-bottom:8px; color:var(--muted); font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.cost-stat strong { display:block; color:var(--text); font-size:clamp(15px,2.4vw,21px); font-weight:600; overflow-wrap:anywhere; }
+.cost-chart-shell { overflow-x:auto; padding:12px 8px 8px; background:#101512; border:1px solid #29312c; border-radius:10px; }
+.cost-chart { display:grid; grid-template-columns:repeat(12,minmax(34px,1fr)); align-items:end; gap:9px; min-width:540px; height:220px; }
+.cost-month { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; height:100%; min-width:0; padding:0; background:transparent; border:0; color:var(--muted); cursor:pointer; }
+.cost-month-value { min-height:12px; color:#b8c0b9; font-size:9px; font-weight:600; white-space:nowrap; }
+.cost-month-track { display:flex; align-items:flex-end; width:100%; height:145px; }
+.cost-month-bar { display:block; width:100%; min-height:3px; background:linear-gradient(180deg,#e3ae58,#a87931); border-radius:5px 5px 2px 2px; opacity:.78; transition:opacity .18s ease,filter .18s ease; }
+.cost-month:hover .cost-month-bar, .cost-month.selected .cost-month-bar { opacity:1; filter:brightness(1.2); }
+.cost-month.selected .cost-month-label { color:var(--accent); }
+.cost-month-label { font-size:9px; font-weight:700; letter-spacing:.5px; }
+.cost-month:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:5px; }
+.cost-month-detail { margin-top:16px; padding:16px; background:#101512; border:1px solid #29312c; border-radius:9px; }
+.cost-month-detail h3 { margin:0 0 12px; color:var(--text); font-size:12px; }
+.cost-month-entry { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #29312c; font-size:11px; }
+.cost-month-entry span:first-child { color:#b8c0b9; }
+.cost-month-entry strong { color:var(--text); white-space:nowrap; }
+.cost-empty { padding:24px 12px; color:var(--muted); text-align:center; font-size:12px; border:1px dashed #3a463d; border-radius:9px; }
 .vehicle-overview-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
 .vehicle-overview-actions .action-button { flex:1; }
 .vehicle-overview-summary {
@@ -2891,6 +2915,8 @@ button:focus-visible,
   .vehicle-tab { padding:10px 12px; font-size:8px; }
   .vehicle-overview-actions { flex-direction:column; }
   .vehicle-overview-summary { grid-template-columns:1fr 1fr; }
+  .cost-stat-grid { grid-template-columns:1fr 1fr; }
+  .cost-stat:first-child { grid-column:1 / -1; }
   .tab-section-heading { flex-direction:column; }
   .tab-section-heading .action-button { width:100%; }
 }
@@ -3050,6 +3076,7 @@ button:focus-visible,
     <button type="button" class="vehicle-tab" data-tab="timeline" onclick="switchVehicleTab('timeline', this)">TIMELINE</button>
     <button type="button" class="vehicle-tab" data-tab="tasks" onclick="switchVehicleTab('tasks', this)">TASKS</button>
     <button type="button" class="vehicle-tab" data-tab="maintenance" onclick="switchVehicleTab('maintenance', this)">MAINTENANCE</button>
+    <button type="button" class="vehicle-tab" data-tab="costs" onclick="switchVehicleTab('costs', this)">COSTS</button>
   </nav>
 
   <section class="vehicle-tab-panel active" data-panel="overview">
@@ -3156,6 +3183,22 @@ button:focus-visible,
         <button type="button" class="action-button" onclick="saveMaintenance()">SAVE REMINDER</button>
       </div>
       <div id="maintenance-list"><p>No maintenance reminders yet.</p></div>
+    </div>
+  </section>
+
+  <section class="vehicle-tab-panel" data-panel="costs" hidden>
+    <div class="section">
+      <div class="cost-analytics-header">
+        <div>
+          <h2>COST ANALYTICS</h2>
+          <p class="section-description">Track your vehicle spending month by month.</p>
+        </div>
+        <select id="cost-year-select" class="cost-year-select" aria-label="Select spending year" onchange="renderCostAnalytics()"></select>
+      </div>
+      <div id="cost-stat-grid" class="cost-stat-grid"></div>
+      <h3 class="cost-chart-title">MONTHLY SPENDING</h3>
+      <div id="cost-chart-container"></div>
+      <div id="cost-month-detail" class="cost-month-detail" hidden></div>
     </div>
   </section>
 </div>
@@ -3699,34 +3742,22 @@ function loadDemoVehicle() {
   const demoKey = demoProject.registration;
 
   const demoWork = [
-    {
-      date: "2025-08-14",
-      description: "Engine oil and filter service",
-      mileage: "178500",
-      parts: "10W-60 engine oil, oil filter",
-      cost: "189.90"
-    },
-    {
-      date: "2025-09-03",
-      description: "Front brake discs and pads replaced",
-      mileage: "180120",
-      parts: "Front brake discs, performance brake pads",
-      cost: "465.00"
-    },
-    {
-      date: "2025-10-21",
-      description: "Cooling system inspection and refresh",
-      mileage: "182300",
-      parts: "Coolant, expansion tank cap, hoses",
-      cost: "142.50"
-    },
-    {
-      date: "2025-11-08",
-      description: "New rear tyres fitted",
-      mileage: "183600",
-      parts: "Two summer tyres, balancing",
-      cost: "398.00"
-    }
+    { date: "2025-08-14", description: "Engine oil and filter service", mileage: "178500", parts: "10W-60 engine oil, oil filter", cost: "189.90" },
+    { date: "2025-09-03", description: "Front brake discs and pads replaced", mileage: "180120", parts: "Front brake discs, performance brake pads", cost: "465.00" },
+    { date: "2025-10-21", description: "Cooling system inspection and refresh", mileage: "182300", parts: "Coolant, expansion tank cap, hoses", cost: "142.50" },
+    { date: "2025-11-08", description: "New rear tyres fitted", mileage: "183600", parts: "Two summer tyres, balancing", cost: "398.00" },
+    { date: "2026-01-18", description: "Battery replacement", mileage: "184000", parts: "AGM battery", cost: "215.00" },
+    { date: "2026-02-11", description: "Oil service and inspection", mileage: "184250", parts: "Engine oil, oil filter", cost: "175.00" },
+    { date: "2026-03-22", description: "Wheel alignment", mileage: "184600", parts: "Four-wheel alignment", cost: "95.00" },
+    { date: "2026-04-09", description: "Cooling system overhaul", mileage: "185100", parts: "Radiator, water pump, thermostat, coolant and labour", cost: "1480.00" },
+    { date: "2026-05-16", description: "New summer tyres", mileage: "185500", parts: "Four summer tyres and fitting", cost: "620.00" },
+    { date: "2026-06-07", description: "Brake fluid replacement", mileage: "186000", parts: "Brake fluid and labour", cost: "145.00" },
+    { date: "2026-07-19", description: "Rear suspension bushes", mileage: "186400", parts: "Suspension bushes and labour", cost: "390.00" },
+    { date: "2026-08-12", description: "Air conditioning service", mileage: "186800", parts: "Refrigerant and leak test", cost: "125.00" },
+    { date: "2026-09-05", description: "Engine oil and filter service", mileage: "187200", parts: "10W-60 engine oil, oil filter", cost: "190.00" },
+    { date: "2026-10-14", description: "Front suspension inspection", mileage: "187700", parts: "Inspection and small parts", cost: "265.00" },
+    { date: "2026-11-20", description: "Winter wheel change and balancing", mileage: "188100", parts: "Balancing and fitting", cost: "110.00" },
+    { date: "2026-12-10", description: "Annual inspection and minor repairs", mileage: "188300", parts: "Inspection, bulbs and small parts", cost: "210.00" }
   ];
 
   const demoTasks = [
@@ -3892,6 +3923,101 @@ function renderVehicleOverview() {
     ["RECORDED COST", totalCost.toLocaleString("fi-FI", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €"]
   ].map(([label,value]) => '<div class="vehicle-overview-stat"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
 }
+let selectedCostMonth = null;
+function parseWorkCost(value) {
+  const amount = Number(String(value ?? "0").trim().replace(",", "."));
+  return Number.isFinite(amount) ? amount : 0;
+}
+function formatEuro(value) {
+  return value.toLocaleString("fi-FI", { style:"currency", currency:"EUR", maximumFractionDigits:2 });
+}
+function renderCostAnalytics() {
+  if (!activeProject || !activeProjectKey) return;
+  const entries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]");
+  const datedEntries = entries.filter(entry => /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date || ""));
+  const years = [...new Set(datedEntries.map(entry => entry.date.slice(0,4)))].sort((a,b) => b.localeCompare(a));
+  const select = document.getElementById("cost-year-select");
+  const previousSelection = select.value;
+  select.innerHTML = "";
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "All years";
+  select.appendChild(allOption);
+  years.forEach(year => {
+    const option = document.createElement("option");
+    option.value = year;
+    option.textContent = year;
+    select.appendChild(option);
+  });
+  select.value = years.includes(previousSelection) || previousSelection === "all"
+    ? previousSelection
+    : (years.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : "all");
+  const selectedYear = select.value;
+  const filtered = datedEntries.filter(entry => selectedYear === "all" || entry.date.startsWith(selectedYear));
+  const monthly = Array.from({length:12}, () => 0);
+  filtered.forEach(entry => {
+    const month = Number(entry.date.slice(5,7)) - 1;
+    if (month >= 0 && month < 12) monthly[month] += parseWorkCost(entry.cost);
+  });
+  const total = monthly.reduce((sum,value) => sum + value, 0);
+  const nonZeroMonths = monthly.filter(value => value > 0).length;
+  const average = nonZeroMonths ? total / nonZeroMonths : 0;
+  const highest = Math.max(...monthly);
+  const highestIndex = monthly.indexOf(highest);
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  document.getElementById("cost-stat-grid").innerHTML = [
+    ["TOTAL SPENDING", formatEuro(total)],
+    ["AVERAGE / ACTIVE MONTH", formatEuro(average)],
+    ["HIGHEST MONTH", highest > 0 ? monthNames[highestIndex] + " · " + formatEuro(highest) : "—"]
+  ].map(([label,value]) => '<div class="cost-stat"><span>' + label + '</span><strong>' + value + '</strong></div>').join("");
+  const chart = document.getElementById("cost-chart-container");
+  if (!filtered.length) {
+    chart.innerHTML = '<div class="cost-empty">No dated expenses recorded for this period yet.</div>';
+    document.getElementById("cost-month-detail").hidden = true;
+    return;
+  }
+  const max = Math.max(...monthly, 1);
+  chart.innerHTML = '<div class="cost-chart-shell"><div class="cost-chart">' +
+    monthNames.map((name,index) => {
+      const amount = monthly[index];
+      const height = amount > 0 ? Math.max(4, amount / max * 145) : 3;
+      const isSelected = selectedCostMonth === index;
+      return '<button type="button" class="cost-month' + (isSelected ? ' selected' : '') +
+        '" data-month="' + index + '" aria-label="' + name + ': ' + formatEuro(amount) +
+        '" aria-pressed="' + isSelected + '" onclick="showCostMonth(' + index + ')">' +
+        '<span class="cost-month-value">' + (amount > 0 ? Math.round(amount).toLocaleString("fi-FI") + ' €' : ' ') + '</span>' +
+        '<span class="cost-month-track"><span class="cost-month-bar" style="height:' + height + 'px"></span></span>' +
+        '<span class="cost-month-label">' + name + '</span></button>';
+    }).join("") + '</div></div>';
+  if (selectedCostMonth !== null) showCostMonth(selectedCostMonth);
+  else document.getElementById("cost-month-detail").hidden = true;
+}
+function showCostMonth(monthIndex) {
+  selectedCostMonth = monthIndex;
+  const select = document.getElementById("cost-year-select");
+  const selectedYear = select.value;
+  const entries = JSON.parse(localStorage.getItem("wrenchlogWork_" + activeProjectKey) || "[]")
+    .filter(entry => /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.date || "") &&
+      Number(entry.date.slice(5,7)) - 1 === monthIndex &&
+      (selectedYear === "all" || entry.date.startsWith(selectedYear)))
+    .sort((a,b) => a.date.localeCompare(b.date));
+  const detail = document.getElementById("cost-month-detail");
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const total = entries.reduce((sum,entry) => sum + parseWorkCost(entry.cost), 0);
+  detail.hidden = false;
+  detail.innerHTML = '<h3>' + monthNames[monthIndex] + (selectedYear === "all" ? "" : " " + selectedYear) +
+    ' · ' + formatEuro(total) + '</h3>' +
+    (entries.length ? entries.map(entry =>
+      '<div class="cost-month-entry"><span>' +
+      String(entry.description || "Work entry").replace(/[&<>"]/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[character])) +
+      '</span><strong>' + formatEuro(parseWorkCost(entry.cost)) + '</strong></div>'
+    ).join("") : '<p class="section-description">No expenses recorded in this month.</p>');
+  document.querySelectorAll(".cost-month").forEach(button => {
+    const active = Number(button.dataset.month) === monthIndex;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
 function openProjectDetails(project) {
   document.getElementById("project-list").hidden = true;
   document.getElementById("project-form").hidden = true;
@@ -3918,6 +4044,8 @@ function openProjectDetails(project) {
   renderWorkLog();
   renderMaintenance();
   renderVehicleOverview();
+  selectedCostMonth = null;
+  renderCostAnalytics();
 }
 function openVehicleEditForm() {
   if (!activeProject) return;
@@ -4319,6 +4447,7 @@ function closeProjectDetails() {
 
   renderWorkLog();
   renderVehicleOverview();
+  renderCostAnalytics();
   scheduleGarageCloudSave();
 }
 
