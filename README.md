@@ -1,2 +1,2 @@
 # mecher
-MECHER-Automotive project management
+MECHER-Automotive project management concept by YAERN
