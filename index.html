@@ -4186,7 +4186,9 @@ function showCostMonth(monthIndex) {
       (selectedYear === "all" || entry.date.startsWith(selectedYear)))
     .sort((a,b) => a.date.localeCompare(b.date));
   const detail = document.getElementById("cost-month-detail");
-  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthNames = mecherLanguage === "fi"
+    ? ["Tammikuu","Helmikuu","Maaliskuu","Huhtikuu","Toukokuu","Kesäkuu","Heinäkuu","Elokuu","Syyskuu","Lokakuu","Marraskuu","Joulukuu"]
+    : ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const total = entries.reduce((sum,entry) => sum + parseWorkCost(entry.cost), 0);
   detail.hidden = false;
   detail.innerHTML = '<h3>' + monthNames[monthIndex] + (selectedYear === "all" ? "" : " " + selectedYear) +
