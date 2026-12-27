@@ -3411,10 +3411,12 @@ function applyMecherLanguage(language) {
     button.setAttribute("aria-pressed", String(active));
   });
   localStorage.setItem("mecher-language", mecherLanguage);
-  if (typeof activeProject !== "undefined" && activeProject) renderCostAnalytics();
 }
 document.querySelectorAll(".language-switch [data-lang]").forEach(button => {
-  button.addEventListener("click", () => applyMecherLanguage(button.dataset.lang));
+  button.addEventListener("click", () => {
+    applyMecherLanguage(button.dataset.lang);
+    if (activeProject) renderCostAnalytics();
+  });
 });
 const mecherLanguageObserver = new MutationObserver(records => {
   if (mecherLanguage !== "fi") return;
