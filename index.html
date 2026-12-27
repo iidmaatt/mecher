@@ -3321,6 +3321,28 @@ const MECHER_TRANSLATIONS = {
     "No project tasks recorded.":"Projektitehtäviä ei ole kirjattu.",
     "No work entries recorded.":"Työmerkintöjä ei ole kirjattu.",
     "Add your first vehicle":"Lisää ensimmäinen autosi",
+    "MECHER / WORKSPACE":"MECHER / TYÖTILA","GARAGE CONTROL":"AUTOTALLIN HALLINTA",
+    "VEHICLE PROJECT MANAGEMENT SYSTEM":"AUTOPROJEKTIEN HALLINTAJÄRJESTELMÄ",
+    "01 / OPERATIONS":"01 / TOIMINTA","YOUR GARAGE. IN FULL CONTROL.":"AUTOTALLISI. TÄYSIN HALLINNASSASI.",
+    "01 / LIVE WORKSHOP DATA":"01 / TALLIN REAALIAIKAISET TIEDOT",
+    "MECHER CONTROL SYSTEM":"MECHERIN HALLINTAJÄRJESTELMÄ","LIVE DATA":"REAALIAIKAISET TIEDOT",
+    "SYSTEM DIAGNOSTICS":"JÄRJESTELMÄN TILANNE","TASK COMPLETION":"TEHTÄVIEN VALMISTUMINEN",
+    "MAINTENANCE STATUS":"HUOLTOJEN TILA","VEHICLE WORKSPACE":"AUTON TYÖTILA",
+    "← ALL VEHICLES":"← KAIKKI AUTOT","OVERVIEW":"YLEISKATSAUS","TIMELINE":"AIKAJANA",
+    "Registration:":"Rekisterinumero:","Year:":"Vuosimalli:","Engine:":"Moottori:","Mileage:":"Mittarilukema:",
+    "WORK ENTRIES":"TYÖMERKINTÄÄ","COMPLETED TASKS":"VALMISTUNUTTA TEHTÄVÄÄ",
+    "MAINTENANCE REMINDERS":"HUOLTOMUISTUTUSTA","RECORDED COST":"KIRJATUT KULUT",
+    "TOTAL SPENDING":"KULUT YHTEENSÄ","AVERAGE / ACTIVE MONTH":"KESKIARVO / KULUKUUKAUSI",
+    "HIGHEST MONTH":"KALLEIN KUUKAUSI","MONTHLY SPENDING":"KUUKAUSITTAISET KULUT",
+    "All years":"Kaikki vuodet","No dated expenses recorded for this period yet.":"Tältä ajanjaksolta ei ole vielä kirjattuja kuluja.",
+    "Date not recorded":"Päivämäärää ei ole kirjattu","Not specified":"Ei määritetty",
+    "Mileage not specified":"Mittarilukemaa ei ole määritetty","Parts:":"Osat:","Cost:":"Hinta:",
+    "SERVICE ENTRY":"HUOLTOMERKINTÄ","COMPLETED TASK":"VALMIS TEHTÄVÄ",
+    "Marked as completed":"Merkitty valmiiksi","Due date:":"Eräpäivä:","Target mileage:":"Tavoitekilometrit:",
+    "No timeline events yet. Add a service entry or complete a project task to start your vehicle history.":"Ei vielä aikajanan tapahtumia. Lisää huoltomerkintä tai suorita projektitehtävä aloittaaksesi auton historian.",
+    "No maintenance reminders yet.":"Ei vielä huoltomuistutuksia.","No tasks added yet.":"Ei vielä lisättyjä tehtäviä.",
+    "No timeline events yet.":"Ei vielä aikajanan tapahtumia.",
+    "No dated expenses recorded for this period yet.":"Tältä ajanjaksolta ei ole vielä kirjattuja kuluja.",
     "Registration number":"Rekisterinumero","Odometer":"Matkamittari",
     "Vehicle details":"Auton tiedot","Project progress":"Projektin eteneminen",
     "Maintenance status":"Huoltojen tila","Completed":"Valmis","Pending":"Odottaa",
@@ -3331,9 +3353,12 @@ let mecherLanguage = "en";
 function mecherTranslateText(value, language) {
   const clean = value.trim();
   if (!clean || language === "en") return value;
-  const translated = MECHER_TRANSLATIONS.fi[clean];
-  if (!translated) return value;
-  return value.replace(clean, translated);
+  const dictionary = MECHER_TRANSLATIONS.fi;
+  if (dictionary[clean]) return value.replace(clean, dictionary[clean]);
+  const prefixes = ["Registration:","Year:","Engine:","Mileage:","Parts:","Cost:","Due date:","Target mileage:"];
+  const prefix = prefixes.find(item => clean.startsWith(item));
+  if (prefix && dictionary[prefix]) return value.replace(prefix, dictionary[prefix]);
+  return value;
 }
 function applyMecherLanguage(language) {
   mecherLanguage = language === "fi" ? "fi" : "en";
@@ -4097,7 +4122,9 @@ function renderCostAnalytics() {
   const average = nonZeroMonths ? total / nonZeroMonths : 0;
   const highest = Math.max(...monthly);
   const highestIndex = monthly.indexOf(highest);
-  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const monthNames = mecherLanguage === "fi"
+    ? ["Tammi","Helmi","Maalis","Huhti","Touko","Kesä","Heinä","Elo","Syys","Loka","Marras","Joulu"]
+    : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   document.getElementById("cost-stat-grid").innerHTML = [
     ["TOTAL SPENDING", formatEuro(total)],
     ["AVERAGE / ACTIVE MONTH", formatEuro(average)],
